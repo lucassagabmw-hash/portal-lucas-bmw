@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Lucas BMW - Organização Pessoal & Trabalho</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.65); }
+    </style>
+</head>
+<body class="bg-slate-50/70 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col md:flex-row overflow-x-hidden antialiased">
+
+    <!-- Login / Auth Gate Screen -->
+    <div id="auth-screen" class="fixed inset-0 z-[70] bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-8 shadow-xl space-y-6 text-center">
+            <div class="w-14 h-14 bg-primary-600 text-white rounded-2xl shadow-lg shadow-primary-500/25 flex items-center justify-center mx-auto">
+                <i data-lucide="layers" class="w-7 h-7"></i>
+            </div>
+
+            <div class="space-y-2">
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Portal Lucas BMW</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Suas peças, códigos, anotações e guias sincronizados em tempo real com sua conta Google.
+                </p>
+            </div>
+
+            <!-- Config Warning -->
+            <div id="firebase-config-warning" class="hidden bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 rounded-2xl p-4 text-left text-xs text-amber-800 dark:text-amber-200 space-y-1.5">
+                <p class="font-bold flex items-center gap-1.5">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                    <span>Falta colar a configuração do Firebase!</span>
+                </p>
+                <p>Abra este arquivo HTML e preencha o objeto <code class="font-mono bg-amber-100 dark:bg-amber-900 px-1 rounded">firebaseConfig</code>.</p>
+            </div>
+
+            <div id="auth-loading" class="py-4 flex flex-col items-center gap-2 text-sm text-slate-500">
+                <div class="w-6 h-6 border-2 border-primary-600 border-t-transparent rounded-full animate-spin"></div>
+                <span>Verificando sessão...</span>
+            </div>
+
+            <div id="auth-actions" class="hidden space-y-4">
+                <button id="google-login-btn" onclick="signInWithGoogle()" class="w-full py-3.5 px-4 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 rounded-2xl font-semibold text-sm shadow-sm flex items-center justify-center gap-3 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                    </svg>
+                    <span>Entrar com Google</span>
+                </button>
+                <p id="auth-error-msg" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 p-3 rounded-xl"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Header -->
+    <header class="md:hidden flex items-center justify-between px-4 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30">
+        <div class="flex items-center gap-2 font-bold text-base text-slate-900 dark:text-white">
+            <div class="p-1.5 bg-primary-600 text-white rounded-lg shrink-0">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
+            <span class="truncate">Portal Lucas BMW</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <span id="mobile-sync-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Sincronizado</span>
+            <button id="mobile-menu-btn" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden md:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-68 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 flex flex-col justify-between transition-transform duration-300 -translate-x-full md:translate-x-0 overflow-y-auto">
+        <div>
+            <!-- Logo -->
+            <div class="p-6 pb-5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 font-bold text-base tracking-tight text-slate-900 dark:text-white min-w-0">
+                    <div class="p-2 bg-primary-600 text-white rounded-xl shadow-sm shrink-0">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <span class="truncate">Portal Lucas BMW</span>
+                </div>
+                <button id="close-sidebar-btn" class="md:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Logged User Profile Card -->
+            <div class="mx-4 mb-5 p-3 bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 rounded-2xl flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img id="user-avatar" src="https://placehold.co/64x64/2563eb/ffffff?text=U" alt="Avatar" class="w-9 h-9 rounded-full object-cover shrink-0">
+                    <div class="min-w-0">
+                        <p id="user-name" class="text-xs font-semibold text-slate-900 dark:text-white truncate">Usuário</p>
+                        <p id="sync-status-text" class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mt-0.5">
+                            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                            <span>Sincronizado</span>
+                        </p>
+                    </div>
+                </div>
+                <button onclick="signOutUser()" title="Sair da conta" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition shrink-0">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="px-3 space-y-1">
+                <button onclick="setTab('all')" data-tab="all" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        <span>Visão Geral</span>
+                    </div>
+                    <span id="count-all" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">0</span>
+                </button>
+
+                <button onclick="setTab('parts')" data-tab="parts" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="wrench" class="w-4 h-4 text-sky-500"></i>
+                        <span>Peças & Códigos</span>
+                    </div>
+                    <span id="count-parts" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">0</span>
+                </button>
+
+                <button onclick="setTab('notes')" data-tab="notes" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="sticky-note" class="w-4 h-4 text-amber-500"></i>
+                        <span>Anotações</span>
+                    </div>
+                    <span id="count-notes" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">0</span>
+                </button>
+
+                <button onclick="setTab('logins')" data-tab="logins" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="key-round" class="w-4 h-4 text-emerald-500"></i>
+                        <span>Logins</span>
+                    </div>
+                    <span id="count-logins" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">0</span>
+                </button>
+
+                <button onclick="setTab('processes')" data-tab="processes" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-purple-500"></i>
+                        <span>Passo a Passo</span>
+                    </div>
+                    <span id="count-processes" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">0</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Bottom Controls: Backup & Theme -->
+        <div class="p-4 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="exportData()" title="Exportar backup JSON" class="flex items-center justify-center gap-1.5 py-2 px-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Exportar</span>
+                </button>
+                <label title="Importar backup JSON" class="flex items-center justify-center gap-1.5 py-2 px-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    <span>Importar</span>
+                    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
+                </label>
+            </div>
+
+            <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 transition">
+                <span class="flex items-center gap-2">
+                    <i id="theme-icon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+                    <span id="theme-text">Modo Escuro</span>
+                </span>
+                <div class="w-7 h-4 bg-slate-300 dark:bg-primary-600 rounded-full relative transition-colors">
+                    <div class="w-3 h-3 bg-white rounded-full absolute top-0.5 left-0.5 dark:translate-x-3 transition-transform"></div>
+                </div>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col min-w-0">
+        <!-- Top Bar: Search & Quick Add -->
+        <div class="sticky top-0 z-20 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 sm:px-8 py-4">
+            <div class="max-w-6xl mx-auto flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <!-- Search Input -->
+                <div class="relative flex-1 max-w-lg">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="global-search" placeholder="Buscar peça, código, nota, login ou guia..." 
+                        class="w-full pl-10 pr-9 py-2.5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 transition">
+                    <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openModal('part')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Peça</span>
+                    </button>
+                    <button onclick="openModal('note')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-xl text-xs sm:text-sm font-medium transition">
+                        <i data-lucide="plus" class="w-4 h-4 text-amber-500"></i>
+                        <span>Nota</span>
+                    </button>
+                    <button onclick="openModal('login')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-xl text-xs sm:text-sm font-medium transition">
+                        <i data-lucide="plus" class="w-4 h-4 text-emerald-500"></i>
+                        <span>Login</span>
+                    </button>
+                    <button onclick="openModal('process')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-xl text-xs sm:text-sm font-medium transition">
+                        <i data-lucide="plus" class="w-4 h-4 text-purple-500"></i>
+                        <span>Guia</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workspace Content -->
+        <div class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-10">
+
+            <!-- Section: Peças & Códigos BMW -->
+            <section id="section-parts" class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 bg-sky-500/10 text-sky-600 dark:text-sky-400 rounded-xl flex items-center justify-center">
+                            <i data-lucide="wrench" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Peças & Códigos</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Clique em uma peça para consultar ou copiar seus códigos</p>
+                        </div>
+                    </div>
+                    <button onclick="openModal('part')" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">+ Nova peça</button>
+                </div>
+                <div id="grid-parts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- Section: Anotações Rápidas -->
+            <section id="section-notes" class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-xl flex items-center justify-center">
+                            <i data-lucide="sticky-note" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Anotações Rápidas</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Lembretes, observações e notas de rotina</p>
+                        </div>
+                    </div>
+                    <button onclick="openModal('note')" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">+ Nova nota</button>
+                </div>
+                <div id="grid-notes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- Section: Cofre de Logins -->
+            <section id="section-logins" class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center">
+                            <i data-lucide="key-round" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Cofre de Logins</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Acessos rápidos aos sistemas e catálogos</p>
+                        </div>
+                    </div>
+                    <button onclick="openModal('login')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">+ Novo login</button>
+                </div>
+                <div id="grid-logins" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- Section: Passo a Passo & Processos -->
+            <section id="section-processes" class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-xl flex items-center justify-center">
+                            <i data-lucide="git-commit-vertical" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Guias Passo a Passo</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Tutoriais visuais em etapas para consulta rápida</p>
+                        </div>
+                    </div>
+                    <button onclick="openProcessEditor()" class="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline">+ Novo guia</button>
+                </div>
+                <div id="grid-processes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- Empty Search State -->
+            <div id="empty-search-state" class="hidden py-16 text-center space-y-3">
+                <div class="w-14 h-14 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center mx-auto text-slate-400">
+                    <i data-lucide="search-x" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-base font-bold">Nenhum resultado encontrado</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">Não encontramos nenhum registro correspondente à sua busca.</p>
+                <button onclick="clearSearch()" class="px-4 py-2 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 transition">Limpar pesquisa</button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Part Detail Modal (Clean Read-Only View + Toggleable Edit Mode) -->
+    <div id="part-detail-modal" onclick="closePartDetailModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 shrink-0">
+                <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="detail-mode-badge" class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/60">
+                            Consulta de Peça
+                        </span>
+                        <span id="detail-part-model-pill" class="hidden text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"></span>
+                    </div>
+                    <h3 id="detail-part-header-title" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug pt-1">
+                        Nome da Peça
+                    </h3>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="toggle-part-edit-btn" onclick="togglePartEditMode()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400"></i>
+                        <span>Editar</span>
+                    </button>
+
+                    <button type="button" id="detail-delete-btn" title="Excluir peça" class="hidden p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+
+                    <button type="button" onclick="closePartDetailModal()" title="Fechar" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto flex-1">
+                <input type="hidden" id="detail-part-id">
+
+                <!-- 1. CLEAN VIEW MODE -->
+                <div id="part-view-container" class="space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="view-codes-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                            0 itens cadastrados
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="view-copy-all-btn" onclick="copyAllPartCodes(false)" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
+                                <i data-lucide="copy-check" class="w-3.5 h-3.5"></i>
+                                <span>Copiar todos</span>
+                            </button>
+                            <button type="button" onclick="copyAllPartCodes(true)" title="Copiar códigos junto com o nome de cada peça" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-medium transition">
+                                + Nomes
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="view-codes-list" class="space-y-2.5"></div>
+
+                    <div id="view-notes-box" class="hidden pt-2">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed flex items-start gap-2.5">
+                            <i data-lucide="info" class="w-4 h-4 text-sky-500 shrink-0 mt-0.5"></i>
+                            <p id="view-notes-text" class="whitespace-pre-line"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. EDIT MODE -->
+                <div id="part-edit-container" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Nome da Peça *</label>
+                            <input type="text" id="detail-part-name" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Modelo / Chassi</label>
+                            <input type="text" id="detail-part-model" placeholder="Ex: G20, F30, X1" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                Peças & Códigos do Conjunto
+                            </label>
+                            <span id="edit-codes-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">0 itens</span>
+                        </div>
+
+                        <div id="detail-codes-list" class="space-y-2.5"></div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/60 border border-dashed border-sky-400/70 dark:border-sky-700/70 rounded-2xl p-3.5 space-y-2.5">
+                            <p class="text-xs font-semibold text-sky-700 dark:text-sky-300 flex items-center gap-1.5">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                <span>Adicionar novo item / código</span>
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="new-code-label" placeholder="Nome da peça (Ex: Parafuso 2x)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCodeToOpenPart();}" class="flex-1 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <input type="text" id="new-code-number" placeholder="Código (Ex: 12 41 7 589 721)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCodeToOpenPart();}" class="sm:w-48 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <button type="button" onclick="addCodeToOpenPart()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-semibold shrink-0 transition flex items-center justify-center gap-1">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    <span>Adicionar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Observações Técnicas (Opcional)</label>
+                        <textarea id="detail-part-notes" rows="3" placeholder="Detalhes de aplicação, torque, lado ou recomendações..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none leading-relaxed"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <div id="part-view-footer" class="w-full flex items-center justify-between">
+                    <span class="text-xs text-slate-400">Clique em "Editar" acima para alterar</span>
+                    <button type="button" onclick="closePartDetailModal()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white transition">
+                        Fechar
+                    </button>
+                </div>
+
+                <div id="part-edit-footer" class="hidden w-full flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="cancelPartEditMode()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">
+                        Cancelar
+                    </button>
+                    <button type="button" onclick="savePartDetails()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-xs transition flex items-center gap-1.5">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Salvar Alterações</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Didactic Step-by-Step Viewer Modal -->
+    <div id="process-viewer-modal" onclick="closeProcessViewer()" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-slate-950/70 backdrop-blur-xs">
+        <div onclick="event.stopPropagation()" class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+            <div class="px-5 sm:px-7 py-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-start sm:items-center justify-between gap-4 shrink-0">
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="viewer-proc-category" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">Categoria</span>
+                        <span id="viewer-proc-counter" class="text-xs font-medium text-slate-500 dark:text-slate-400">0 etapas</span>
+                    </div>
+                    <h3 id="viewer-proc-title" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">Título do Guia</h3>
+                    <p id="viewer-proc-desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5"></p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="viewer-reset-btn" title="Desmarcar todas as etapas" class="p-2 rounded-xl text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                    <button id="viewer-edit-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white flex items-center gap-1.5 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Editar</span>
+                    </button>
+                    <button onclick="closeProcessViewer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-5 sm:px-7 py-3 bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 shrink-0">
+                <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-slate-600 dark:text-slate-300">Progresso do Guia</span>
+                    <span id="viewer-progress-label" class="text-purple-600 dark:text-purple-400">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="viewer-progress-bar" class="h-full bg-purple-600 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="viewer-steps-flow" class="p-4 sm:p-8 overflow-y-auto flex-1 space-y-0"></div>
+
+            <div class="px-6 py-3.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <span class="text-xs text-slate-400">Clique nas imagens para ampliar</span>
+                <button onclick="closeProcessViewer()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Didactic Step-by-Step Builder / Editor Modal -->
+    <div id="process-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-slate-950/75 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+            <div class="px-6 py-4 bg-purple-950 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-purple-500/20 text-purple-300 rounded-xl">
+                        <i data-lucide="workflow" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-widest text-purple-300 font-bold block">Construtor de Guia</span>
+                        <h3 id="editor-proc-modal-title" class="text-base sm:text-lg font-bold">Criar Guia Passo a Passo</h3>
+                    </div>
+                </div>
+                <button onclick="closeProcessEditor()" class="p-2 rounded-lg text-purple-200 hover:text-white hover:bg-purple-900 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1 bg-slate-50/60 dark:bg-slate-950/60">
+                <input type="hidden" id="editor-proc-id">
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Título do Passo a Passo *</label>
+                            <input type="text" id="editor-proc-title" placeholder="Ex: Consulta de Peças no ETK pelo Chassi" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Categoria</label>
+                            <input type="text" id="editor-proc-category" placeholder="Ex: Peças & ETK" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Objetivo / Resumo (Opcional)</label>
+                        <input type="text" id="editor-proc-desc" placeholder="Explique rapidamente quando usar este guia..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-800 dark:text-white">Etapas & Conexões</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Organize a sequência, adicione prints ou imagens e defina as setas.</p>
+                        </div>
+                        <button type="button" onclick="addEditorStep()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Adicionar Etapa</span>
+                        </button>
+                    </div>
+
+                    <div id="editor-steps-container" class="space-y-2"></div>
+
+                    <button type="button" onclick="addEditorStep()" class="w-full py-3 border-2 border-dashed border-purple-300 dark:border-purple-800/70 hover:border-purple-500 text-purple-600 dark:text-purple-400 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2 hover:bg-purple-50/50 dark:hover:bg-purple-950/30 transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Adicionar Nova Etapa</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <span id="editor-steps-count" class="text-xs font-medium text-slate-500">0 etapas</span>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="closeProcessEditor()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        Cancelar
+                    </button>
+                    <button type="button" onclick="saveProcessFromEditor()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-purple-600 hover:bg-purple-700 text-white transition flex items-center gap-1.5">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Salvar Guia</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div id="image-lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md cursor-zoom-out">
+        <button onclick="closeLightbox()" class="fixed top-5 right-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <div onclick="event.stopPropagation()" class="max-w-5xl max-h-[90vh] flex flex-col items-center gap-3 cursor-default">
+            <img id="lightbox-img" src="" alt="Visualização ampliada" class="max-w-full max-h-[82vh] rounded-xl shadow-2xl border border-white/10 object-contain bg-slate-900">
+            <p id="lightbox-caption" class="text-sm text-slate-200 font-medium text-center bg-slate-900/80 px-4 py-1.5 rounded-full"></p>
+        </div>
+    </div>
+
+    <!-- Universal Modal (Create / Edit) -->
+    <div id="item-modal" onclick="closeModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="modal-title" class="text-lg font-bold">Novo Item</h3>
+                <button onclick="closeModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form id="modal-form" onsubmit="handleFormSubmit(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="item-id">
+                <input type="hidden" id="item-type">
+
+                <div id="modal-fields" class="space-y-4"></div>
+
+                <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2.5">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white transition">
+                        Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" onclick="closeConfirmModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 text-rose-600 dark:text-rose-500">
+                <div class="p-2.5 bg-rose-100 dark:bg-rose-950/60 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Excluir item?</h3>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Tem certeza que deseja excluir este registro? Essa ação não pode ser desfeita.</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</button>
+                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Local Storage Prompt Modal -->
+    <div id="migrate-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 text-primary-600 dark:text-primary-400">
+                <div class="p-2.5 bg-primary-100 dark:bg-primary-950/60 rounded-xl">
+                    <i data-lucide="cloud-upload" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Dados antigos encontrados</h3>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Encontramos registros salvos localmente neste navegador. Deseja enviá-los para sua conta na nuvem agora?
+            </p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="dismissLocalMigration()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Ignorar</button>
+                <button onclick="confirmLocalMigration()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white">Enviar para Nuvem</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Firebase SDKs (Modular v11) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        // Configuração do projeto Firebase (sitebmw)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBqjtRqCDdPSe84s_6r6lNZR5FuIRFvS-4",
+            authDomain: "sitebmw.firebaseapp.com",
+            projectId: "sitebmw",
+            storageBucket: "sitebmw.firebasestorage.app",
+            messagingSenderId: "236599779223",
+            appId: "1:236599779223:web:33ff753fed3084028c2ed2"
+        };
+
+        const LEGACY_STORAGE_KEY = 'workhub_data_v1';
+        const THEME_KEY = 'workhub_theme';
+
+        function makeDiagramDataUri(svgContent) {
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgContent.trim());
+        }
+
+        const demoSvgEtkVin = makeDiagramDataUri(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="760" height="260" viewBox="0 0 760 260">
+                <rect width="760" height="260" rx="14" fill="#0f172a"/>
+                <rect x="20" y="20" width="720" height="36" rx="8" fill="#1e293b"/>
+                <circle cx="40" cy="38" r="6" fill="#ef4444"/><circle cx="60" cy="38" r="6" fill="#f59e0b"/><circle cx="80" cy="38" r="6" fill="#10b981"/>
+                <text x="105" y="43" fill="#94a3b8" font-family="sans-serif" font-size="13" font-weight="bold">ETK BMW • Identificação de Veículo (VIN)</text>
+                <rect x="40" y="80" width="420" height="64" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                <text x="56" y="102" fill="#38bdf8" font-family="sans-serif" font-size="11" font-weight="bold">CHASSI COMPLETO (17 DÍGITOS)</text>
+                <text x="56" y="128" fill="#64748b" font-family="monospace" font-size="20" font-weight="bold">WBA5R11090</text>
+                <rect x="180" y="107" width="108" height="28" rx="6" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="188" y="127" fill="#ffffff" font-family="monospace" font-size="20" font-weight="bold">FH48291</text>
+                <path d="M 295 121 L 495 121" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <polygon points="495,115 508,121 495,127" fill="#38bdf8"/>
+                <rect x="515" y="76" width="205" height="96" rx="10" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+                <text x="532" y="102" fill="#7dd3fc" font-family="sans-serif" font-size="11" font-weight="bold">DIGITE APENAS:</text>
+                <text x="532" y="132" fill="#ffffff" font-family="monospace" font-size="24" font-weight="bold">FH48291</text>
+                <text x="532" y="155" fill="#bae6fd" font-family="sans-serif" font-size="12">Últimos 7 caracteres</text>
+                <rect x="40" y="185" width="680" height="48" rx="8" fill="#1e293b"/>
+                <text x="58" y="214" fill="#e2e8f0" font-family="sans-serif" font-size="13">✔ Garante filtro automático por motor, câmbio, ano e pacotes (ex: M Sport).</text>
+            </svg>
+        `);
+
+        const demoSvgEtkGroup = makeDiagramDataUri(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="760" height="240" viewBox="0 0 760 240">
+                <rect width="760" height="240" rx="14" fill="#0f172a"/>
+                <rect x="30" y="30" width="210" height="180" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+                <text x="48" y="58" fill="#c084fc" font-family="sans-serif" font-size="12" font-weight="bold">1. GRUPO PRINCIPAL</text>
+                <text x="48" y="88" fill="#f8fafc" font-family="sans-serif" font-size="13">• 11 - Motor</text>
+                <text x="48" y="114" fill="#f8fafc" font-family="sans-serif" font-size="13">• 31 - Eixo Dianteiro</text>
+                <rect x="42" y="124" width="184" height="28" rx="6" fill="#7e22ce"/>
+                <text x="48" y="143" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="bold">• 34 - Freios (Exemplo)</text>
+                <text x="48" y="172" fill="#94a3b8" font-family="sans-serif" font-size="13">• 61 - Elétrica Geral</text>
+                <path d="M 245 138 L 285 138" stroke="#c084fc" stroke-width="2.5"/>
+                <polygon points="285,132 297,138 285,144" fill="#c084fc"/>
+                <rect x="302" y="30" width="210" height="180" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                <text x="320" y="58" fill="#38bdf8" font-family="sans-serif" font-size="12" font-weight="bold">2. DIAGRAMA ILUSTRADO</text>
+                <circle cx="407" cy="118" r="36" fill="none" stroke="#94a3b8" stroke-width="4"/>
+                <circle cx="407" cy="118" r="14" fill="#334155"/>
+                <rect x="432" y="84" width="38" height="22" rx="4" fill="#0284c7"/>
+                <text x="438" y="99" fill="#fff" font-family="sans-serif" font-size="11" font-weight="bold">Item 01</text>
+                <text x="320" y="185" fill="#cbd5e1" font-family="sans-serif" font-size="12">Clique no número no desenho</text>
+                <path d="M 517 138 L 557 138" stroke="#10b981" stroke-width="2.5"/>
+                <polygon points="557,132 569,138 557,144" fill="#10b981"/>
+                <rect x="574" y="30" width="156" height="180" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+                <text x="590" y="58" fill="#6ee7b7" font-family="sans-serif" font-size="12" font-weight="bold">3. PART NUMBER</text>
+                <text x="590" y="98" fill="#ffffff" font-family="monospace" font-size="15" font-weight="bold">34 10 6 889 266</text>
+                <text x="590" y="130" fill="#a7f3d0" font-family="sans-serif" font-size="12">Verifique coluna:</text>
+                <text x="590" y="150" fill="#fde047" font-family="sans-serif" font-size="12" font-weight="bold">"Até / A partir de"</text>
+                <text x="590" y="170" fill="#fde047" font-family="sans-serif" font-size="12" font-weight="bold">e Código S337A</text>
+            </svg>
+        `);
+
+        const defaultData = {
+            parts: [
+                {
+                    id: 'pt1',
+                    name: 'Motor de Arranque (Conjunto Completo)',
+                    model: 'B48 / N20 • G20 / F30',
+                    codes: [
+                        { code: '12 41 8 671 505', label: 'Motor de Arranque (Principal)' },
+                        { code: '12 41 7 589 721', label: 'Parafuso de Fixação (2x)' },
+                        { code: '11 11 7 548 192', label: 'Bucha Guia' },
+                        { code: '12 42 7 573 418', label: 'Porca Terminal B+' }
+                    ],
+                    notes: 'Requisitar sempre os 4 códigos juntos. Os parafusos de alumínio são de uso único (torque + ângulo) e não podem ser reaproveitados.'
+                },
+                {
+                    id: 'pt2',
+                    name: 'Filtro de Óleo do Motor (B48 / B58)',
+                    model: 'G20 / F30 / X3',
+                    codes: [
+                        { code: '11 42 8 575 211', label: 'Filtro de Óleo Original' },
+                        { code: '11 13 7 605 018', label: 'Bujão do Cárter com Anel' },
+                        { code: '83 21 2 465 859', label: 'Óleo BMW TwinPower 0W-20 (5L)' }
+                    ],
+                    notes: 'Kit básico de troca de óleo. Torque da tampa do filtro: 25 Nm.'
+                }
+            ],
+            notes: [
+                {
+                    id: 'n1',
+                    title: 'Reunião de Alinhamento Semanal',
+                    content: '• Revisar metas de peças e giro de estoque.\n• Cobrar retorno de pedidos em backorder.\n• Enviar relatório de garantia até sexta-feira às 16h.',
+                    tag: 'Trabalho',
+                    color: 'blue',
+                    updatedAt: new Date().toLocaleDateString('pt-BR')
+                }
+            ],
+            logins: [
+                {
+                    id: 'l1',
+                    service: 'NBS',
+                    url: '',
+                    credentials: [
+                        { label: 'Acesso 1', username: 'operador.nbs1', password: 'SenhaNBS1@2026' },
+                        { label: 'Acesso 2', username: 'operador.nbs2', password: 'SenhaNBS2@2026' }
+                    ],
+                    notes: 'Dois acessos para entrar no sistema NBS.'
+                },
+                {
+                    id: 'l2',
+                    service: 'ETK / Catálogo de Peças BMW',
+                    url: 'https://parts.bmwgroup.com',
+                    credentials: [
+                        { label: 'Padrão', username: 'operador.pecas@concessionaria.com.br', password: 'ExemploSenha@2026' }
+                    ],
+                    notes: 'Usar os últimos 7 dígitos do chassi (VIN) para consulta exata.'
+                }
+            ],
+            processes: [
+                {
+                    id: 'p1',
+                    title: 'Consulta de Peças e Códigos no ETK pelo Chassi',
+                    category: 'Peças & ETK',
+                    description: 'Guia visual passo a passo para localizar o Part Number exato sem erro de aplicação.',
+                    steps: [
+                        {
+                            title: 'Identificar os 7 últimos dígitos do Chassi (VIN)',
+                            text: 'Pegue a numeração do chassi na Ordem de Serviço ou no para-brisa do veículo e separe apenas os 7 últimos caracteres (ex: FH48291). Insira no campo VIN do ETK e clique em Pesquisar.',
+                            tip: 'Nunca pesquise apenas pelo ano/modelo genérico, pois freios M Sport e sensores mudam conforme o pacote de fábrica.',
+                            arrowLabel: 'Com o carro carregado no ETK, avançar para os grupos',
+                            images: [demoSvgEtkVin],
+                            done: false
+                        },
+                        {
+                            title: 'Navegar até o Grupo Principal e Subgrupo',
+                            text: 'Abra a árvore de grupos (ex: Grupo 11 para Motor, Grupo 34 para Freios) e clique na ilustração correspondente à peça solicitada pelo mecânico ou consultor.',
+                            tip: 'Confira as observações de opção (ex: S337A = Pacote M Sport) e datas de fabricação antes de copiar o código.',
+                            arrowLabel: 'Copiar o código de 11 dígitos e ir para o estoque',
+                            images: [demoSvgEtkGroup],
+                            done: false
+                        }
+                    ]
+                }
+            ]
+        };
+
+        let appData = JSON.parse(JSON.stringify(defaultData));
+        let currentTab = 'all';
+        let searchQuery = '';
+        let visiblePasswords = new Set();
+        let deleteTarget = null;
+        let activePartDraft = null;
+        let isPartEditMode = false;
+        let activeProcessDraft = null;
+        let viewingProcessId = null;
+
+        let loginModalCredentials = [];
+        let loginModalEditingId = null;
+
+        let currentUser = null;
+        let unsubscribeFirestore = null;
+        let saveDebounceTimer = null;
+        let isApplyingRemoteSnapshot = false;
+        let pendingLegacyData = null;
+
+        const isConfigMissing = !firebaseConfig.apiKey || firebaseConfig.apiKey.includes('COLE_SUA_API_KEY');
+        let app = null;
+        let auth = null;
+        let db = null;
+        let googleProvider = null;
+
+        if (!isConfigMissing) {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                googleProvider = new GoogleAuthProvider();
+                googleProvider.setCustomParameters({ prompt: 'select_account' });
+            } catch (err) {
+                console.error('Erro ao inicializar Firebase:', err);
+            }
+        }
+
+        // --- Initialization ---
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            setupEventListeners();
+            lucide.createIcons();
+
+            if (isConfigMissing || !auth) {
+                document.getElementById('auth-loading').classList.add('hidden');
+                document.getElementById('firebase-config-warning').classList.remove('hidden');
+                document.getElementById('auth-actions').classList.remove('hidden');
+                document.getElementById('google-login-btn').disabled = true;
+                document.getElementById('google-login-btn').classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUser = user;
+                    updateUserProfileUI(user);
+                    await connectUserFirestore(user.uid);
+                    document.getElementById('auth-screen').classList.add('hidden');
+                } else {
+                    currentUser = null;
+                    if (unsubscribeFirestore) {
+                        unsubscribeFirestore();
+                        unsubscribeFirestore = null;
+                    }
+                    document.getElementById('auth-loading').classList.add('hidden');
+                    document.getElementById('auth-actions').classList.remove('hidden');
+                    document.getElementById('auth-screen').classList.remove('hidden');
+                }
+                lucide.createIcons();
+            });
+        });
+
+        // --- Firebase Auth Functions ---
+        window.signInWithGoogle = async function() {
+            if (!auth || !googleProvider) return;
+            const errEl = document.getElementById('auth-error-msg');
+            errEl.classList.add('hidden');
+
+            try {
+                await signInWithPopup(auth, googleProvider);
+            } catch (error) {
+                console.error('Erro no login Google:', error);
+                errEl.textContent = `Não foi possível entrar (${error.code || 'erro'}). Verifique se o domínio está autorizado no Firebase Authentication.`;
+                errEl.classList.remove('hidden');
+            }
+        };
+
+        window.signOutUser = async function() {
+            if (!auth) return;
+            try {
+                await signOut(auth);
+                showToast('Você saiu da conta.');
+            } catch (e) {
+                showToast('Erro ao sair.', 'error');
+            }
+        };
+
+        function updateUserProfileUI(user) {
+            document.getElementById('user-name').textContent = user.displayName || 'Usuário Google';
+            if (user.photoURL) {
+                document.getElementById('user-avatar').src = user.photoURL;
+            }
+        }
+
+        function normalizeLoginObject(item) {
+            const creds = Array.isArray(item.credentials) && item.credentials.length > 0
+                ? item.credentials.map((c) => ({
+                    label: c.label !== undefined ? c.label : '',
+                    username: c.username || '',
+                    password: c.password || ''
+                }))
+                : [{
+                    label: '',
+                    username: item.username || '',
+                    password: item.password || ''
+                }];
+
+            return {
+                id: item.id || 'l_' + Date.now() + Math.random().toString(36).slice(2, 5),
+                service: item.service || 'Serviço',
+                url: item.url || '',
+                credentials: creds,
+                notes: item.notes || ''
+            };
+        }
+
+        function normalizeWorkspaceData(raw) {
+            const parsed = raw || {};
+            return {
+                parts: Array.isArray(parsed.parts) ? parsed.parts : [],
+                notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+                logins: Array.isArray(parsed.logins) ? parsed.logins.map(normalizeLoginObject) : [],
+                processes: Array.isArray(parsed.processes) ? parsed.processes.map(normalizeProcessObject) : []
+            };
+        }
+
+        function setSyncIndicator(state) {
+            const textEl = document.getElementById('sync-status-text');
+            const dotEl = document.getElementById('sync-dot');
+            const mobileEl = document.getElementById('mobile-sync-badge');
+
+            if (state === 'saving') {
+                if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0';
+                if (textEl) textEl.lastElementChild.textContent = 'Salvando...';
+                if (mobileEl) mobileEl.textContent = 'Salvando...';
+            } else if (state === 'error') {
+                if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0';
+                if (textEl) textEl.lastElementChild.textContent = 'Erro de conexão';
+                if (mobileEl) mobileEl.textContent = 'Erro';
+            } else {
+                if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0';
+                if (textEl) textEl.lastElementChild.textContent = 'Sincronizado';
+                if (mobileEl) mobileEl.textContent = 'Nuvem OK';
+            }
+        }
+
+        async function connectUserFirestore(uid) {
+            const userDocRef = doc(db, 'users', uid, 'workspace', 'data');
+
+            try {
+                const initialSnap = await getDoc(userDocRef);
+                if (!initialSnap.exists()) {
+                    const initialPayload = JSON.parse(JSON.stringify(defaultData));
+                    await setDoc(userDocRef, {
+                        ...initialPayload,
+                        updatedAt: serverTimestamp()
+                    });
+                    appData = normalizeWorkspaceData(initialPayload);
+                    checkLegacyLocalStorage();
+                } else {
+                    appData = normalizeWorkspaceData(initialSnap.data());
+                }
+                renderAll();
+            } catch (e) {
+                console.error('Erro ao ler Firestore:', e);
+                showToast('Erro ao carregar dados da nuvem.', 'error');
+            }
+
+            if (unsubscribeFirestore) unsubscribeFirestore();
+            unsubscribeFirestore = onSnapshot(userDocRef, (snapshot) => {
+                if (!snapshot.exists()) return;
+                if (snapshot.metadata.hasPendingWrites) return;
+                isApplyingRemoteSnapshot = true;
+                appData = normalizeWorkspaceData(snapshot.data());
+                renderAll();
+                setSyncIndicator('synced');
+                isApplyingRemoteSnapshot = false;
+            }, (err) => {
+                console.error('Erro no listener Firestore:', err);
+                setSyncIndicator('error');
+            });
+        }
+
+        function checkLegacyLocalStorage() {
+            try {
+                const rawLegacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (!rawLegacy) return;
+                const parsed = JSON.parse(rawLegacy);
+                if (parsed && (parsed.parts?.length || parsed.notes?.length || parsed.logins?.length || parsed.processes?.length)) {
+                    pendingLegacyData = normalizeWorkspaceData(parsed);
+                    const modal = document.getElementById('migrate-modal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    lucide.createIcons();
+                }
+            } catch (e) {}
+        }
+
+        window.dismissLocalMigration = function() {
+            pendingLegacyData = null;
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
+            document.getElementById('migrate-modal').classList.add('hidden');
+            document.getElementById('migrate-modal').classList.remove('flex');
+        };
+
+        window.confirmLocalMigration = function() {
+            if (pendingLegacyData) {
+                appData = pendingLegacyData;
+                saveData();
+                renderAll();
+                showToast('Dados locais enviados para a nuvem!');
+            }
+            dismissLocalMigration();
+        };
+
+        function normalizeProcessObject(p) {
+            return {
+                id: p.id || 'p_' + Date.now() + Math.random().toString(36).slice(2, 6),
+                title: p.title || 'Guia sem título',
+                category: p.category || 'Processo Geral',
+                description: p.description || '',
+                steps: Array.isArray(p.steps) ? p.steps.map((s, i) => ({
+                    title: s.title || `Etapa ${i + 1}`,
+                    text: s.text || '',
+                    tip: s.tip || '',
+                    arrowLabel: s.arrowLabel !== undefined ? s.arrowLabel : '',
+                    images: Array.isArray(s.images) ? s.images : (s.image ? [s.image] : []),
+                    done: Boolean(s.done)
+                })) : []
+            };
+        }
+
+        function saveData() {
+            updateCounts();
+            if (isApplyingRemoteSnapshot || !currentUser || !db) return;
+
+            setSyncIndicator('saving');
+            clearTimeout(saveDebounceTimer);
+            saveDebounceTimer = setTimeout(async () => {
+                try {
+                    const userDocRef = doc(db, 'users', currentUser.uid, 'workspace', 'data');
+                    await setDoc(userDocRef, {
+                        parts: appData.parts,
+                        notes: appData.notes,
+                        logins: appData.logins,
+                        processes: appData.processes,
+                        updatedAt: serverTimestamp()
+                    });
+                    setSyncIndicator('synced');
+                } catch (e) {
+                    console.error('Erro ao salvar no Firestore:', e);
+                    setSyncIndicator('error');
+                    showToast('Falha ao salvar na nuvem.', 'error');
+                }
+            }, 350);
+        }
+
+        // --- Theme Management ---
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                updateThemeUI(true);
+            } else {
+                updateThemeUI(false);
+            }
+        }
+
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            updateThemeUI(isDark);
+        };
+
+        function updateThemeUI(isDark) {
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('theme-text');
+            icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            text.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
+            lucide.createIcons();
+        }
+
+        // --- Navigation & Filtering ---
+        window.setTab = function(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tab) {
+                    btn.classList.add('bg-primary-50', 'dark:bg-primary-950/60', 'text-primary-600', 'dark:text-primary-400', 'font-semibold');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                } else {
+                    btn.classList.remove('bg-primary-50', 'dark:bg-primary-950/60', 'text-primary-600', 'dark:text-primary-400', 'font-semibold');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                }
+            });
+
+            closeMobileSidebar();
+            renderAll();
+        };
+
+        function setupEventListeners() {
+            const searchInput = document.getElementById('global-search');
+            const clearBtn = document.getElementById('clear-search');
+
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase().trim();
+                clearBtn.classList.toggle('hidden', !searchQuery);
+                renderAll();
+            });
+
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.remove('-translate-x-full');
+                document.getElementById('sidebar-backdrop').classList.remove('hidden');
+            });
+
+            document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+            document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+            setTab('all');
+        }
+
+        function closeMobileSidebar() {
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.add('hidden');
+        }
+
+        window.clearSearch = function() {
+            const searchInput = document.getElementById('global-search');
+            searchInput.value = '';
+            searchQuery = '';
+            document.getElementById('clear-search').classList.add('hidden');
+            renderAll();
+        };
+
+        function updateCounts() {
+            const pt = appData.parts.length;
+            const n = appData.notes.length;
+            const l = appData.logins.length;
+            const p = appData.processes.length;
+            document.getElementById('count-parts').textContent = pt;
+            document.getElementById('count-notes').textContent = n;
+            document.getElementById('count-logins').textContent = l;
+            document.getElementById('count-processes').textContent = p;
+            document.getElementById('count-all').textContent = pt + n + l + p;
+        }
+
+        // --- Rendering Engine ---
+        function renderAll() {
+            updateCounts();
+
+            const normalizedQuery = searchQuery.replace(/\s+/g, '');
+
+            const filteredParts = appData.parts.filter(pt => {
+                const inName = pt.name.toLowerCase().includes(searchQuery);
+                const inModel = pt.model && pt.model.toLowerCase().includes(searchQuery);
+                const inNotes = pt.notes && pt.notes.toLowerCase().includes(searchQuery);
+                const inCodes = pt.codes.some(c => 
+                    c.code.toLowerCase().includes(searchQuery) || 
+                    c.code.toLowerCase().replace(/\s+/g, '').includes(normalizedQuery) ||
+                    (c.label && c.label.toLowerCase().includes(searchQuery))
+                );
+                return inName || inModel || inNotes || inCodes;
+            });
+
+            const filteredNotes = appData.notes.filter(n => 
+                n.title.toLowerCase().includes(searchQuery) || 
+                n.content.toLowerCase().includes(searchQuery) || 
+                (n.tag && n.tag.toLowerCase().includes(searchQuery))
+            );
+
+            const filteredLogins = appData.logins.filter(l => {
+                const creds = (l.credentials || []).some(c =>
+                    (c.username && c.username.toLowerCase().includes(searchQuery)) ||
+                    (c.label && c.label.toLowerCase().includes(searchQuery))
+                );
+                return l.service.toLowerCase().includes(searchQuery) ||
+                    creds ||
+                    (l.notes && l.notes.toLowerCase().includes(searchQuery));
+            });
+
+            const filteredProcesses = appData.processes.filter(p => 
+                p.title.toLowerCase().includes(searchQuery) || 
+                (p.category && p.category.toLowerCase().includes(searchQuery)) ||
+                (p.description && p.description.toLowerCase().includes(searchQuery)) ||
+                p.steps.some(s => 
+                    (s.title && s.title.toLowerCase().includes(searchQuery)) ||
+                    (s.text && s.text.toLowerCase().includes(searchQuery)) ||
+                    (s.tip && s.tip.toLowerCase().includes(searchQuery))
+                )
+            );
+
+            const secParts = document.getElementById('section-parts');
+            const secNotes = document.getElementById('section-notes');
+            const secLogins = document.getElementById('section-logins');
+            const secProcesses = document.getElementById('section-processes');
+            const emptyState = document.getElementById('empty-search-state');
+
+            const showParts = (currentTab === 'all' || currentTab === 'parts') && (!searchQuery || filteredParts.length > 0);
+            const showNotes = (currentTab === 'all' || currentTab === 'notes') && (!searchQuery || filteredNotes.length > 0);
+            const showLogins = (currentTab === 'all' || currentTab === 'logins') && (!searchQuery || filteredLogins.length > 0);
+            const showProcesses = (currentTab === 'all' || currentTab === 'processes') && (!searchQuery || filteredProcesses.length > 0);
+
+            secParts.classList.toggle('hidden', !showParts);
+            secNotes.classList.toggle('hidden', !showNotes);
+            secLogins.classList.toggle('hidden', !showLogins);
+            secProcesses.classList.toggle('hidden', !showProcesses);
+
+            const totalVisible = (showParts ? filteredParts.length : 0) +
+                                 (showNotes ? filteredNotes.length : 0) + 
+                                 (showLogins ? filteredLogins.length : 0) + 
+                                 (showProcesses ? filteredProcesses.length : 0);
+
+            emptyState.classList.toggle('hidden', !(searchQuery && totalVisible === 0));
+
+            renderParts(filteredParts);
+            renderNotes(filteredNotes);
+            renderLogins(filteredLogins);
+            renderProcesses(filteredProcesses);
+
+            lucide.createIcons();
+        }
+
+        function renderParts(parts) {
+            const grid = document.getElementById('grid-parts');
+            if (parts.length === 0) {
+                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhuma peça cadastrada ainda. Clique em "+ Peça" para começar.</div>`;
+                return;
+            }
+
+            grid.innerHTML = parts.map(part => {
+                const primaryCode = part.codes && part.codes.length > 0 ? part.codes[0] : null;
+                const extraCount = part.codes ? Math.max(0, part.codes.length - 1) : 0;
+
+                return `
+                <div onclick="openPartDetailModal('${part.id}')" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-600 rounded-2xl p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                                ${part.codes.length} ${part.codes.length === 1 ? 'código' : 'códigos'}
+                            </span>
+                            ${part.model ? `<span class="text-xs font-medium text-slate-400 truncate max-w-[140px]">${escapeHTML(part.model)}</span>` : ''}
+                        </div>
+
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors leading-snug">
+                            ${escapeHTML(part.name)}
+                        </h3>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${primaryCode ? `
+                        <div onclick="event.stopPropagation()" class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 px-3 py-2.5 rounded-xl flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-medium text-slate-400 truncate">
+                                    ${escapeHTML(primaryCode.label || 'Principal')}
+                                </span>
+                                <span class="text-sm font-mono font-bold text-slate-800 dark:text-slate-100 truncate block select-all">
+                                    ${escapeHTML(primaryCode.code)}
+                                </span>
+                            </div>
+                            <button onclick="copyText('${escapeAttr(primaryCode.code)}', 'Código copiado!')" title="Copiar código" class="p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 dark:text-slate-300 hover:text-sky-600 hover:border-sky-400 shrink-0 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        ` : ''}
+
+                        <div class="flex items-center justify-between text-xs pt-0.5">
+                            <span class="text-slate-400">
+                                ${extraCount > 0 ? `+ ${extraCount} ${extraCount === 1 ? 'item incluso' : 'itens inclusos'}` : 'Ver detalhes'}
+                            </span>
+                            <span class="font-semibold text-sky-600 dark:text-sky-400 flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                                Abrir <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // --- Part Detail Modal (Clean View Mode + Toggleable Edit Mode) ---
+        window.openPartDetailModal = function(partId) {
+            const original = appData.parts.find(p => p.id === partId);
+            if (!original) return;
+
+            activePartDraft = JSON.parse(JSON.stringify(original));
+            isPartEditMode = false;
+
+            document.getElementById('detail-part-id').value = activePartDraft.id;
+            document.getElementById('detail-delete-btn').onclick = () => {
+                closePartDetailModal();
+                requestDelete('parts', activePartDraft.id);
+            };
+
+            applyPartModalMode();
+
+            const modal = document.getElementById('part-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closePartDetailModal = function() {
+            const modal = document.getElementById('part-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activePartDraft = null;
+            isPartEditMode = false;
+        };
+
+        window.togglePartEditMode = function() {
+            if (!activePartDraft) return;
+            isPartEditMode = !isPartEditMode;
+            applyPartModalMode();
+        };
+
+        window.cancelPartEditMode = function() {
+            if (!activePartDraft) return;
+            const original = appData.parts.find(p => p.id === activePartDraft.id);
+            if (original) {
+                activePartDraft = JSON.parse(JSON.stringify(original));
+            }
+            isPartEditMode = false;
+            applyPartModalMode();
+        };
+
+        function applyPartModalMode() {
+            if (!activePartDraft) return;
+
+            const modeBadge = document.getElementById('detail-mode-badge');
+            const headerTitle = document.getElementById('detail-part-header-title');
+            const modelPill = document.getElementById('detail-part-model-pill');
+            const toggleEditBtn = document.getElementById('toggle-part-edit-btn');
+            const deleteBtn = document.getElementById('detail-delete-btn');
+
+            const viewContainer = document.getElementById('part-view-container');
+            const editContainer = document.getElementById('part-edit-container');
+            const viewFooter = document.getElementById('part-view-footer');
+            const editFooter = document.getElementById('part-edit-footer');
+
+            headerTitle.textContent = activePartDraft.name;
+            if (activePartDraft.model && activePartDraft.model.trim() !== '') {
+                modelPill.textContent = activePartDraft.model;
+                modelPill.classList.remove('hidden');
+            } else {
+                modelPill.classList.add('hidden');
+            }
+
+            if (isPartEditMode) {
+                modeBadge.textContent = 'Editando Peça';
+                modeBadge.className = 'text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60';
+                
+                toggleEditBtn.classList.add('hidden');
+                deleteBtn.classList.remove('hidden');
+
+                viewContainer.classList.add('hidden');
+                editContainer.classList.remove('hidden');
+                viewFooter.classList.add('hidden');
+                editFooter.classList.remove('hidden');
+
+                document.getElementById('detail-part-name').value = activePartDraft.name;
+                document.getElementById('detail-part-model').value = activePartDraft.model || '';
+                document.getElementById('detail-part-notes').value = activePartDraft.notes || '';
+                document.getElementById('new-code-number').value = '';
+                document.getElementById('new-code-label').value = '';
+
+                renderEditCodesList();
+            } else {
+                modeBadge.textContent = 'Consulta de Peça';
+                modeBadge.className = 'text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/60';
+
+                toggleEditBtn.classList.remove('hidden');
+                deleteBtn.classList.add('hidden');
+
+                viewContainer.classList.remove('hidden');
+                editContainer.classList.add('hidden');
+                viewFooter.classList.remove('hidden');
+                editFooter.classList.add('hidden');
+
+                renderCleanViewCodesList();
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderCleanViewCodesList() {
+            if (!activePartDraft) return;
+            const listEl = document.getElementById('view-codes-list');
+            const countEl = document.getElementById('view-codes-count');
+            const copyAllBtn = document.getElementById('view-copy-all-btn');
+            const notesBox = document.getElementById('view-notes-box');
+            const notesText = document.getElementById('view-notes-text');
+            const codes = activePartDraft.codes || [];
+
+            countEl.textContent = `${codes.length} ${codes.length === 1 ? 'item cadastrado' : 'itens cadastrados'}`;
+            copyAllBtn.disabled = codes.length === 0;
+            copyAllBtn.classList.toggle('opacity-50', codes.length === 0);
+
+            if (codes.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">Nenhum código cadastrado ainda. Clique em <strong>Editar</strong> no topo para adicionar.</div>`;
+            } else {
+                listEl.innerHTML = codes.map((c, index) => `
+                    <div class="flex items-center justify-between gap-3 px-4 py-3.5 bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 rounded-2xl hover:border-sky-300 dark:hover:border-sky-700 transition">
+                        <div class="min-w-0 space-y-0.5">
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+                                <span class="text-slate-400 font-semibold mr-1">${index + 1}.</span>${escapeHTML(c.label || 'Peça')}
+                            </p>
+                            <p class="text-base sm:text-lg font-mono font-bold text-slate-900 dark:text-white tracking-wide select-all truncate">
+                                ${escapeHTML(c.code || 'Sem código')}
+                            </p>
+                        </div>
+                        <button type="button" onclick="copyCodeFromOpenPart(${index})" class="px-3.5 py-2 bg-white dark:bg-slate-900 hover:bg-sky-600 hover:text-white dark:hover:bg-sky-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-sky-600 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0 shadow-2xs transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Copiar</span>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            if (activePartDraft.notes && activePartDraft.notes.trim() !== '') {
+                notesText.textContent = activePartDraft.notes;
+                notesBox.classList.remove('hidden');
+            } else {
+                notesBox.classList.add('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderEditCodesList() {
+            if (!activePartDraft) return;
+            const listEl = document.getElementById('detail-codes-list');
+            const badgeEl = document.getElementById('edit-codes-badge');
+            const codes = activePartDraft.codes || [];
+
+            badgeEl.textContent = `${codes.length} ${codes.length === 1 ? 'item' : 'itens'}`;
+
+            if (codes.length === 0) {
+                listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">Nenhum item nesta lista. Adicione abaixo.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = codes.map((c, index) => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl">
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                                ${index + 1}. Nome da Peça
+                            </label>
+                            <input type="text" value="${escapeAttr(c.label || '')}" oninput="updateCodeFieldInOpenPart(${index}, 'label', this.value)" placeholder="Ex: Motor de Arranque" class="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                                Código
+                            </label>
+                            <input type="text" value="${escapeAttr(c.code || '')}" oninput="updateCodeFieldInOpenPart(${index}, 'code', this.value)" placeholder="Código da peça" class="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end shrink-0 sm:pt-3.5">
+                        <button type="button" onclick="removeCodeFromOpenPart(${index})" title="Remover item" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        window.updateCodeFieldInOpenPart = function(index, field, value) {
+            if (!activePartDraft || !activePartDraft.codes[index]) return;
+            activePartDraft.codes[index][field] = value;
+        };
+
+        window.copyCodeFromOpenPart = function(index) {
+            if (!activePartDraft || !activePartDraft.codes[index]) return;
+            const codeVal = (activePartDraft.codes[index].code || '').trim();
+            if (!codeVal) {
+                showToast('Este item não possui código preenchido.', 'error');
+                return;
+            }
+            copyText(codeVal, `Código ${codeVal} copiado!`);
+        };
+
+        window.copyAllPartCodes = function(includeLabels = false) {
+            if (!activePartDraft || !activePartDraft.codes || activePartDraft.codes.length === 0) {
+                showToast('Não há códigos para copiar.', 'error');
+                return;
+            }
+
+            const validCodes = activePartDraft.codes.filter(c => (c.code || '').trim() !== '');
+            if (validCodes.length === 0) {
+                showToast('Nenhum código válido encontrado.', 'error');
+                return;
+            }
+
+            const textToCopy = validCodes
+                .map(c => includeLabels && (c.label || '').trim() ? `${c.code.trim()} - ${c.label.trim()}` : c.code.trim())
+                .join('\n');
+
+            const count = validCodes.length;
+            const msg = includeLabels
+                ? `${count} códigos com nome copiados!`
+                : `Todos os ${count} códigos copiados!`;
+
+            copyText(textToCopy, msg);
+        };
+
+        window.addCodeToOpenPart = function() {
+            if (!activePartDraft) return;
+            const codeInput = document.getElementById('new-code-number');
+            const labelInput = document.getElementById('new-code-label');
+
+            const codeVal = codeInput.value.trim();
+            const labelVal = labelInput.value.trim();
+
+            if (!codeVal && !labelVal) {
+                showToast('Digite o nome ou o código para adicionar.', 'error');
+                labelInput.focus();
+                return;
+            }
+
+            activePartDraft.codes.push({
+                code: codeVal,
+                label: labelVal || `Item ${activePartDraft.codes.length + 1}`
+            });
+
+            codeInput.value = '';
+            labelInput.value = '';
+            renderEditCodesList();
+            labelInput.focus();
+            showToast('Item adicionado!');
+        };
+
+        window.removeCodeFromOpenPart = function(index) {
+            if (!activePartDraft) return;
+            activePartDraft.codes.splice(index, 1);
+            renderEditCodesList();
+            showToast('Item removido.');
+        };
+
+        window.savePartDetails = function() {
+            if (!activePartDraft) return;
+            const nameVal = document.getElementById('detail-part-name').value.trim();
+            if (!nameVal) {
+                showToast('O nome da peça é obrigatório.', 'error');
+                return;
+            }
+
+            const pendingCode = document.getElementById('new-code-number').value.trim();
+            const pendingLabel = document.getElementById('new-code-label').value.trim();
+            if (pendingCode || pendingLabel) {
+                activePartDraft.codes.push({
+                    code: pendingCode,
+                    label: pendingLabel || `Item ${activePartDraft.codes.length + 1}`
+                });
+            }
+
+            activePartDraft.name = nameVal;
+            activePartDraft.model = document.getElementById('detail-part-model').value.trim();
+            activePartDraft.notes = document.getElementById('detail-part-notes').value.trim();
+
+            const idx = appData.parts.findIndex(p => p.id === activePartDraft.id);
+            if (idx !== -1) {
+                appData.parts[idx] = JSON.parse(JSON.stringify(activePartDraft));
+                saveData();
+                renderAll();
+            }
+
+            isPartEditMode = false;
+            applyPartModalMode();
+            showToast('Alterações salvas!');
+        };
+
+        function getTagColorClasses(color) {
+            const map = {
+                blue: 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
+                amber: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+                emerald: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+                purple: 'bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300',
+                rose: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+            };
+            return map[color] || map.blue;
+        }
+
+        function renderNotes(notes) {
+            const grid = document.getElementById('grid-notes');
+            if (notes.length === 0) {
+                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhuma anotação cadastrada. Clique em "+ Nota" para criar.</div>`;
+                return;
+            }
+
+            grid.innerHTML = notes.map(note => `
+                <div class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getTagColorClasses(note.color)}">
+                                ${escapeHTML(note.tag || 'Geral')}
+                            </span>
+                            <div class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="copyText('${escapeAttr(note.content)}', 'Anotação copiada!')" title="Copiar texto" class="p-1.5 text-slate-400 hover:text-primary-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="openModal('note', '${note.id}')" title="Editar" class="p-1.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="requestDelete('notes', '${note.id}')" title="Excluir" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white leading-snug">${escapeHTML(note.title)}</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">${escapeHTML(note.content)}</p>
+                    </div>
+                    <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-400">
+                        <span>Atualizado em ${note.updatedAt || 'Hoje'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderLogins(logins) {
+            const grid = document.getElementById('grid-logins');
+            if (logins.length === 0) {
+                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhum login salvo. Clique em "+ Login" para adicionar.</div>`;
+                return;
+            }
+
+            grid.innerHTML = logins.map(rawItem => {
+                const item = normalizeLoginObject(rawItem);
+                const creds = item.credentials;
+                const hasMultiple = creds.length > 1;
+
+                const credsHtml = creds.map((cred, cIdx) => {
+                    const pwdKey = `${item.id}_${cIdx}`;
+                    const isVisible = visiblePasswords.has(pwdKey);
+                    const subLabel = cred.label || (hasMultiple ? `Acesso ${cIdx + 1}` : '');
+
+                    return `
+                    <div class="${hasMultiple ? 'p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 space-y-2' : 'space-y-2'}">
+                        ${subLabel ? `
+                        <div class="flex items-center justify-between px-0.5">
+                            <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">${escapeHTML(subLabel)}</span>
+                        </div>
+                        ` : ''}
+
+                        <div class="bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-medium text-slate-400">Usuário</span>
+                                <span class="text-sm font-medium truncate block select-all">${escapeHTML(cred.username)}</span>
+                            </div>
+                            <button onclick="copyText('${escapeAttr(cred.username)}', 'Usuário copiado!')" title="Copiar usuário" class="p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 dark:text-slate-300 hover:text-primary-600 shrink-0 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-medium text-slate-400">Senha</span>
+                                <span class="text-sm font-mono truncate block">${isVisible ? escapeHTML(cred.password) : '••••••••••••'}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="togglePasswordVisibility('${pwdKey}')" title="${isVisible ? 'Ocultar' : 'Mostrar'} senha" class="p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 dark:text-slate-300 hover:text-primary-600 transition">
+                                    <i data-lucide="${isVisible ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="copyText('${escapeAttr(cred.password)}', 'Senha copiada!')" title="Copiar senha" class="p-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+
+                return `
+                <div class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                                    ${escapeHTML(item.service.substring(0, 2))}
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-slate-900 dark:text-white leading-tight truncate">${escapeHTML(item.service)}</h3>
+                                    ${item.url ? `<a href="${escapeAttr(item.url)}" target="_blank" rel="noopener" class="text-xs text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1 mt-0.5">Acessar <i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="openModal('login', '${item.id}')" title="Editar" class="p-1.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="requestDelete('logins', '${item.id}')" title="Excluir" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            ${credsHtml}
+                        </div>
+                    </div>
+
+                    <div class="pt-1 flex items-center justify-between">
+                        <button type="button" onclick="openModal('login', '${item.id}', true)" class="text-[11px] font-medium text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-1 transition">
+                            <i data-lucide="plus" class="w-3 h-3"></i>
+                            <span>Adicionar outro acesso</span>
+                        </button>
+                        ${hasMultiple ? `<span class="text-[11px] font-medium text-slate-400">${creds.length} acessos</span>` : ''}
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function renderProcesses(processes) {
+            const grid = document.getElementById('grid-processes');
+            if (processes.length === 0) {
+                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhum guia passo a passo criado. Clique em "+ Novo guia" para começar.</div>`;
+                return;
+            }
+
+            grid.innerHTML = processes.map(proc => {
+                const totalSteps = proc.steps.length;
+                const doneSteps = proc.steps.filter(s => s.done).length;
+                const progress = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
+
+                return `
+                <div onclick="openProcessViewer('${proc.id}')" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-purple-400 dark:hover:border-purple-600 rounded-2xl p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">
+                                ${escapeHTML(proc.category || 'Processo')}
+                            </span>
+                            <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
+                                <button onclick="openProcessEditor('${proc.id}')" title="Editar guia" class="p-1.5 text-slate-400 hover:text-purple-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="requestDelete('processes', '${proc.id}')" title="Excluir guia" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold text-base text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-snug">
+                                ${escapeHTML(proc.title)}
+                            </h3>
+                            ${proc.description ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">${escapeHTML(proc.description)}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-1">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px] font-medium">
+                                <span class="text-slate-400">${totalSteps} ${totalSteps === 1 ? 'etapa' : 'etapas'}</span>
+                                <span class="${progress === 100 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-purple-600 dark:text-purple-400'}">${progress}%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full ${progress === 100 ? 'bg-emerald-500' : 'bg-purple-600'} transition-all duration-300" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs font-semibold text-purple-600 dark:text-purple-400">
+                            <span>Abrir Passo a Passo</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // --- Didactic Step-by-Step Viewer ---
+        window.openProcessViewer = function(processId) {
+            const proc = appData.processes.find(p => p.id === processId);
+            if (!proc) return;
+            viewingProcessId = processId;
+
+            document.getElementById('viewer-proc-category').textContent = proc.category || 'Processo';
+            document.getElementById('viewer-proc-title').textContent = proc.title;
+            const descEl = document.getElementById('viewer-proc-desc');
+            descEl.textContent = proc.description || '';
+            descEl.classList.toggle('hidden', !proc.description);
+
+            document.getElementById('viewer-edit-btn').onclick = () => {
+                closeProcessViewer();
+                openProcessEditor(processId);
+            };
+            document.getElementById('viewer-reset-btn').onclick = () => {
+                resetProcessSteps(processId);
+            };
+
+            renderProcessViewerSteps();
+
+            const modal = document.getElementById('process-viewer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeProcessViewer = function() {
+            const modal = document.getElementById('process-viewer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            viewingProcessId = null;
+        };
+
+        function renderProcessViewerSteps() {
+            if (!viewingProcessId) return;
+            const proc = appData.processes.find(p => p.id === viewingProcessId);
+            if (!proc) return;
+
+            const total = proc.steps.length;
+            const done = proc.steps.filter(s => s.done).length;
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+            document.getElementById('viewer-proc-counter').textContent = `${total} ${total === 1 ? 'etapa' : 'etapas'}`;
+            document.getElementById('viewer-progress-label').textContent = `${done}/${total} (${pct}%)`;
+            document.getElementById('viewer-progress-bar').style.width = `${pct}%`;
+
+            const firstPendingIdx = proc.steps.findIndex(s => !s.done);
+            const flowEl = document.getElementById('viewer-steps-flow');
+
+            if (total === 0) {
+                flowEl.innerHTML = `<div class="p-10 text-center text-slate-400 text-sm">Este guia ainda não possui etapas. Clique em "Editar" para adicionar.</div>`;
+                return;
+            }
+
+            flowEl.innerHTML = proc.steps.map((step, idx) => {
+                const isCurrent = idx === firstPendingIdx;
+                const isLast = idx === total - 1;
+                const images = step.images || [];
+
+                const cardBorderClass = step.done
+                    ? 'border-emerald-300/80 dark:border-emerald-800/70 bg-white/80 dark:bg-slate-900/70'
+                    : isCurrent
+                        ? 'border-purple-500 ring-4 ring-purple-500/10 bg-white dark:bg-slate-900 shadow-md'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900';
+
+                return `
+                <div class="relative">
+                    <div class="rounded-2xl border-2 ${cardBorderClass} p-4 sm:p-6 transition-all">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-3.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ${step.done ? 'bg-emerald-500 text-white' : isCurrent ? 'bg-purple-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">
+                                    ${step.done ? '<i data-lucide="check" class="w-4 h-4"></i>' : idx + 1}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider ${step.done ? 'text-emerald-600 dark:text-emerald-400' : isCurrent ? 'text-purple-600 dark:text-purple-400' : 'text-slate-400'}">
+                                        Passo ${idx + 1}
+                                    </span>
+                                    <h4 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5 leading-snug ${step.done ? 'line-through opacity-75' : ''}">
+                                        ${escapeHTML(step.title || `Etapa ${idx + 1}`)}
+                                    </h4>
+                                </div>
+                            </div>
+
+                            <button onclick="toggleStep('${proc.id}', ${idx})" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 shrink-0 ${step.done ? 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300' : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-purple-400 hover:text-purple-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'}">
+                                <i data-lucide="${step.done ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                                <span class="hidden sm:inline">${step.done ? 'Concluído' : 'Marcar feito'}</span>
+                            </button>
+                        </div>
+
+                        ${step.text ? `
+                        <div class="mt-3.5 sm:pl-12 text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
+                            ${escapeHTML(step.text)}
+                        </div>
+                        ` : ''}
+
+                        ${step.tip ? `
+                        <div class="mt-3.5 sm:ml-12 bg-amber-50 dark:bg-amber-950/40 border-l-4 border-amber-500 rounded-r-xl p-3 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+                            <div><strong>Dica:</strong> ${escapeHTML(step.tip)}</div>
+                        </div>
+                        ` : ''}
+
+                        ${images.length > 0 ? `
+                        <div class="mt-4 sm:pl-12 grid grid-cols-1 ${images.length > 1 ? 'sm:grid-cols-2' : ''} gap-3">
+                            ${images.map((imgSrc, imgIdx) => `
+                                <div onclick="openLightbox('${escapeAttr(imgSrc)}', 'Passo ${idx + 1}: ${escapeAttr(step.title || '')}')" class="group/img relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950 cursor-zoom-in">
+                                    <img src="${escapeAttr(imgSrc)}" alt="Ilustração do Passo ${idx + 1}" onerror="this.src='https://placehold.co/600x300/1e293b/94a3b8?text=Imagem+indisponivel'" class="w-full max-h-72 object-contain mx-auto transition-transform duration-300 group-hover/img:scale-[1.02]">
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    ${!isLast ? `
+                    <div class="flex flex-col items-center py-2.5 select-none">
+                        <div class="w-0.5 h-3 bg-purple-400"></div>
+                        <div class="px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-xs font-medium flex items-center gap-1.5">
+                            <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                            <span>${escapeHTML(step.arrowLabel || `Próximo: Passo ${idx + 2}`)}</span>
+                        </div>
+                        <div class="w-0.5 h-3 bg-purple-400"></div>
+                    </div>
+                    ` : `
+                    <div class="flex flex-col items-center pt-4 pb-1 select-none">
+                        <div class="px-4 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                            <span>Fim do Guia</span>
+                        </div>
+                    </div>
+                    `}
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- Didactic Step-by-Step Builder / Editor ---
+        window.openProcessEditor = function(processId = null) {
+            const modal = document.getElementById('process-editor-modal');
+            const titleHeader = document.getElementById('editor-proc-modal-title');
+
+            if (processId) {
+                const existing = appData.processes.find(p => p.id === processId);
+                if (!existing) return;
+                activeProcessDraft = JSON.parse(JSON.stringify(normalizeProcessObject(existing)));
+                titleHeader.textContent = 'Editar Guia Passo a Passo';
+            } else {
+                activeProcessDraft = {
+                    id: 'p_' + Date.now(),
+                    title: '',
+                    category: 'Peças & ETK',
+                    description: '',
+                    steps: [
+                        {
+                            title: '',
+                            text: '',
+                            tip: '',
+                            arrowLabel: '',
+                            images: [],
+                            done: false
+                        }
+                    ]
+                };
+                titleHeader.textContent = 'Novo Guia Passo a Passo';
+            }
+
+            document.getElementById('editor-proc-id').value = activeProcessDraft.id;
+            document.getElementById('editor-proc-title').value = activeProcessDraft.title;
+            document.getElementById('editor-proc-category').value = activeProcessDraft.category;
+            document.getElementById('editor-proc-desc').value = activeProcessDraft.description;
+
+            renderEditorSteps();
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeProcessEditor = function() {
+            const modal = document.getElementById('process-editor-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeProcessDraft = null;
+        };
+
+        function syncEditorDraftFromDOM() {
+            if (!activeProcessDraft) return;
+            activeProcessDraft.title = document.getElementById('editor-proc-title').value;
+            activeProcessDraft.category = document.getElementById('editor-proc-category').value;
+            activeProcessDraft.description = document.getElementById('editor-proc-desc').value;
+
+            activeProcessDraft.steps.forEach((step, idx) => {
+                const tEl = document.getElementById(`ed-step-title-${idx}`);
+                const txtEl = document.getElementById(`ed-step-text-${idx}`);
+                const tipEl = document.getElementById(`ed-step-tip-${idx}`);
+                const arrEl = document.getElementById(`ed-step-arrow-${idx}`);
+                if (tEl) step.title = tEl.value;
+                if (txtEl) step.text = txtEl.value;
+                if (tipEl) step.tip = tipEl.value;
+                if (arrEl) step.arrowLabel = arrEl.value;
+            });
+        }
+
+        function renderEditorSteps() {
+            if (!activeProcessDraft) return;
+            const container = document.getElementById('editor-steps-container');
+            const countLabel = document.getElementById('editor-steps-count');
+            const steps = activeProcessDraft.steps;
+
+            countLabel.textContent = `${steps.length} ${steps.length === 1 ? 'etapa' : 'etapas'}`;
+
+            container.innerHTML = steps.map((step, idx) => {
+                const isFirst = idx === 0;
+                const isLast = idx === steps.length - 1;
+                const images = step.images || [];
+
+                return `
+                <div class="space-y-2">
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-purple-600 text-white font-bold text-xs flex items-center justify-center">
+                                    ${idx + 1}
+                                </span>
+                                <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                                    Etapa ${idx + 1}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="moveEditorStep(${idx}, -1)" ${isFirst ? 'disabled' : ''} title="Mover para cima" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition">
+                                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick="moveEditorStep(${idx}, 1)" ${isLast ? 'disabled' : ''} title="Mover para baixo" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition">
+                                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick="insertEditorStepAfter(${idx})" title="Inserir etapa abaixo" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/50 transition flex items-center gap-1">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span class="hidden sm:inline">Inserir abaixo</span>
+                                </button>
+                                <button type="button" onclick="removeEditorStep(${idx})" title="Remover etapa" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Título da Etapa *</label>
+                            <input type="text" id="ed-step-title-${idx}" value="${escapeAttr(step.title)}" placeholder="Ex: Abrir o sistema e inserir os 7 dígitos do chassi" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Explicação</label>
+                            <textarea id="ed-step-text-${idx}" rows="3" placeholder="Descreva o que fazer nesta etapa..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none leading-relaxed">${escapeHTML(step.text)}</textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase text-amber-600 dark:text-amber-400 mb-1">Dica / Atenção (Opcional)</label>
+                            <input type="text" id="ed-step-tip-${idx}" value="${escapeAttr(step.tip || '')}" placeholder="Ex: Conferir se o veículo possui pacote M Sport..." class="w-full px-3 py-2 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-xl p-3 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                                    <i data-lucide="image" class="w-3.5 h-3.5 text-sky-500"></i>
+                                    <span>Imagens (${images.length})</span>
+                                </span>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <label class="px-2.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-medium cursor-pointer flex items-center gap-1 transition">
+                                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                        <span>Enviar</span>
+                                        <input type="file" accept="image/*" multiple class="hidden" onchange="handleStepImageUpload(event, ${idx})">
+                                    </label>
+                                    <button type="button" onclick="toggleUrlInput(${idx})" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-sky-400 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium flex items-center gap-1 transition">
+                                        <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                                        <span>Link</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div tabindex="0" onpaste="handleStepImagePaste(event, ${idx})" class="px-3 py-2 border border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-[11px] text-slate-500 dark:text-slate-400 text-center focus:outline-none focus:border-sky-500 cursor-text transition">
+                                Clique aqui e pressione <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-[10px] font-mono">Ctrl + V</kbd> para colar um print
+                            </div>
+
+                            <div id="url-box-${idx}" class="hidden flex gap-2">
+                                <input type="url" id="url-input-${idx}" placeholder="Cole o link da imagem (https://...)" class="flex-1 px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <button type="button" onclick="addStepImageUrl(${idx})" class="px-3 py-1.5 bg-sky-600 text-white rounded-lg text-xs font-medium hover:bg-sky-700">Adicionar</button>
+                            </div>
+
+                            ${images.length > 0 ? `
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                                ${images.map((imgSrc, imgIdx) => `
+                                    <div class="relative group/thumb rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900 aspect-video">
+                                        <img src="${escapeAttr(imgSrc)}" alt="Preview" class="w-full h-full object-cover">
+                                        <button type="button" onclick="removeStepImage(${idx}, ${imgIdx})" title="Remover" class="absolute top-1 right-1 p-1 rounded-md bg-rose-600 text-white opacity-90 hover:opacity-100 shadow">
+                                            <i data-lucide="x" class="w-3 h-3"></i>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    ${!isLast ? `
+                    <div class="flex flex-col items-center py-1">
+                        <div class="w-0.5 h-3 bg-purple-400"></div>
+                        <div class="w-full max-w-md flex items-center gap-2 bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 rounded-full px-3.5 py-1.5">
+                            <i data-lucide="arrow-down" class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0"></i>
+                            <input type="text" id="ed-step-arrow-${idx}" value="${escapeAttr(step.arrowLabel || '')}" placeholder="Texto da seta para Etapa ${idx + 2} (opcional)..." class="flex-1 bg-transparent text-xs text-slate-700 dark:text-slate-200 focus:outline-none">
+                        </div>
+                        <div class="w-0.5 h-3 bg-purple-400"></div>
+                    </div>
+                    ` : ''}
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        window.addEditorStep = function() {
+            syncEditorDraftFromDOM();
+            activeProcessDraft.steps.push({
+                title: '',
+                text: '',
+                tip: '',
+                arrowLabel: '',
+                images: [],
+                done: false
+            });
+            renderEditorSteps();
+        };
+
+        window.insertEditorStepAfter = function(idx) {
+            syncEditorDraftFromDOM();
+            activeProcessDraft.steps.splice(idx + 1, 0, {
+                title: '',
+                text: '',
+                tip: '',
+                arrowLabel: '',
+                images: [],
+                done: false
+            });
+            renderEditorSteps();
+        };
+
+        window.moveEditorStep = function(idx, direction) {
+            syncEditorDraftFromDOM();
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= activeProcessDraft.steps.length) return;
+            const temp = activeProcessDraft.steps[idx];
+            activeProcessDraft.steps[idx] = activeProcessDraft.steps[targetIdx];
+            activeProcessDraft.steps[targetIdx] = temp;
+            renderEditorSteps();
+        };
+
+        window.removeEditorStep = function(idx) {
+            syncEditorDraftFromDOM();
+            if (activeProcessDraft.steps.length <= 1) {
+                showToast('O guia precisa ter pelo menos 1 etapa.', 'error');
+                return;
+            }
+            activeProcessDraft.steps.splice(idx, 1);
+            renderEditorSteps();
+        };
+
+        function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.handleStepImageUpload = async function(event, stepIdx) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            syncEditorDraftFromDOM();
+
+            for (const file of files) {
+                if (!file.type.startsWith('image/')) continue;
+                try {
+                    const dataUrl = await compressImageFile(file);
+                    activeProcessDraft.steps[stepIdx].images.push(dataUrl);
+                } catch (err) {
+                    showToast('Erro ao processar imagem.', 'error');
+                }
+            }
+            renderEditorSteps();
+            showToast('Imagem adicionada!');
+        };
+
+        window.handleStepImagePaste = async function(event, stepIdx) {
+            const items = Array.from(event.clipboardData?.items || []);
+            const imageItems = items.filter(item => item.type.startsWith('image/'));
+            if (!imageItems.length) return;
+
+            event.preventDefault();
+            syncEditorDraftFromDOM();
+
+            for (const item of imageItems) {
+                const file = item.getAsFile();
+                if (!file) continue;
+                try {
+                    const dataUrl = await compressImageFile(file);
+                    activeProcessDraft.steps[stepIdx].images.push(dataUrl);
+                } catch (err) {
+                    showToast('Erro ao colar print.', 'error');
+                }
+            }
+            renderEditorSteps();
+            showToast('Print colado!');
+        };
+
+        window.toggleUrlInput = function(stepIdx) {
+            const box = document.getElementById(`url-box-${stepIdx}`);
+            if (box) {
+                box.classList.toggle('hidden');
+                const input = document.getElementById(`url-input-${stepIdx}`);
+                if (!box.classList.contains('hidden') && input) input.focus();
+            }
+        };
+
+        window.addStepImageUrl = function(stepIdx) {
+            const input = document.getElementById(`url-input-${stepIdx}`);
+            const url = input ? input.value.trim() : '';
+            if (!url) {
+                showToast('Cole um link válido.', 'error');
+                return;
+            }
+            syncEditorDraftFromDOM();
+            activeProcessDraft.steps[stepIdx].images.push(url);
+            renderEditorSteps();
+            showToast('Link adicionado!');
+        };
+
+        window.removeStepImage = function(stepIdx, imgIdx) {
+            syncEditorDraftFromDOM();
+            activeProcessDraft.steps[stepIdx].images.splice(imgIdx, 1);
+            renderEditorSteps();
+        };
+
+        window.saveProcessFromEditor = function() {
+            syncEditorDraftFromDOM();
+
+            if (!activeProcessDraft.title.trim()) {
+                showToast('Informe o título do guia.', 'error');
+                document.getElementById('editor-proc-title').focus();
+                return;
+            }
+
+            const validSteps = activeProcessDraft.steps.filter(s => s.title.trim() || s.text.trim() || (s.images && s.images.length > 0));
+            if (validSteps.length === 0) {
+                showToast('Preencha pelo menos uma etapa.', 'error');
+                return;
+            }
+
+            const finalProc = {
+                id: activeProcessDraft.id,
+                title: activeProcessDraft.title.trim(),
+                category: activeProcessDraft.category.trim() || 'Processo Geral',
+                description: activeProcessDraft.description.trim(),
+                steps: validSteps.map((s, i) => ({
+                    title: s.title.trim() || `Etapa ${i + 1}`,
+                    text: s.text.trim(),
+                    tip: s.tip.trim(),
+                    arrowLabel: s.arrowLabel.trim(),
+                    images: s.images || [],
+                    done: Boolean(s.done)
+                }))
+            };
+
+            const existingIdx = appData.processes.findIndex(p => p.id === finalProc.id);
+            if (existingIdx !== -1) {
+                appData.processes[existingIdx] = finalProc;
+            } else {
+                appData.processes.unshift(finalProc);
+            }
+
+            saveData();
+            closeProcessEditor();
+            renderAll();
+            showToast('Guia salvo!');
+            openProcessViewer(finalProc.id);
+        };
+
+        // --- Lightbox ---
+        window.openLightbox = function(src, caption = '') {
+            const modal = document.getElementById('image-lightbox-modal');
+            document.getElementById('lightbox-img').src = src;
+            const capEl = document.getElementById('lightbox-caption');
+            capEl.textContent = caption;
+            capEl.classList.toggle('hidden', !caption);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeLightbox = function() {
+            const modal = document.getElementById('image-lightbox-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('lightbox-img').src = '';
+        };
+
+        // --- Interactive Actions ---
+        window.togglePasswordVisibility = function(key) {
+            if (visiblePasswords.has(key)) {
+                visiblePasswords.delete(key);
+            } else {
+                visiblePasswords.add(key);
+            }
+            renderAll();
+        };
+
+        window.toggleStep = function(processId, stepIndex) {
+            const proc = appData.processes.find(p => p.id === processId);
+            if (proc && proc.steps[stepIndex]) {
+                proc.steps[stepIndex].done = !proc.steps[stepIndex].done;
+                saveData();
+                renderAll();
+                if (viewingProcessId === processId) {
+                    renderProcessViewerSteps();
+                }
+            }
+        };
+
+        function resetProcessSteps(processId) {
+            const proc = appData.processes.find(p => p.id === processId);
+            if (proc) {
+                proc.steps.forEach(s => s.done = false);
+                saveData();
+                renderAll();
+                if (viewingProcessId === processId) {
+                    renderProcessViewerSteps();
+                }
+                showToast('Etapas desmarcadas.');
+            }
+        }
+
+        // --- Login Credentials Helpers (Modal) ---
+        function syncLoginCredentialsFromDOM() {
+            loginModalCredentials.forEach((cred, idx) => {
+                const lblEl = document.getElementById(`cred-label-${idx}`);
+                const usrEl = document.getElementById(`cred-username-${idx}`);
+                const pwdEl = document.getElementById(`cred-password-${idx}`);
+                if (lblEl) cred.label = lblEl.value;
+                if (usrEl) cred.username = usrEl.value;
+                if (pwdEl) cred.password = pwdEl.value;
+            });
+        }
+
+        function renderLoginCredentialsList() {
+            const listEl = document.getElementById('login-credentials-list');
+            if (!listEl) return;
+
+            const showLabels = loginModalCredentials.length > 1 || loginModalCredentials.some(c => c.label && c.label.trim() !== '');
+
+            listEl.innerHTML = loginModalCredentials.map((cred, idx) => `
+                <div class="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-1 min-w-0">
+                            <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                                Acesso ${idx + 1}
+                            </span>
+                            ${showLabels ? `
+                            <input type="text" id="cred-label-${idx}" value="${escapeAttr(cred.label || '')}" oninput="updateLoginCredField(${idx}, 'label', this.value)" placeholder="Rótulo (Ex: Acesso 1, Caixa, Estoque)" class="flex-1 min-w-0 px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            ` : `<input type="hidden" id="cred-label-${idx}" value="${escapeAttr(cred.label || '')}">`}
+                        </div>
+                        ${loginModalCredentials.length > 1 ? `
+                        <button type="button" onclick="removeLoginCredential(${idx})" title="Remover este acesso" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                        ` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Usuário / E-mail *</label>
+                            <input type="text" id="cred-username-${idx}" required value="${escapeAttr(cred.username || '')}" oninput="updateLoginCredField(${idx}, 'username', this.value)" placeholder="Usuário" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Senha *</label>
+                            <div class="flex gap-1.5">
+                                <input type="text" id="cred-password-${idx}" required value="${escapeAttr(cred.password || '')}" oninput="updateLoginCredField(${idx}, 'password', this.value)" placeholder="Senha" class="flex-1 min-w-0 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <button type="button" onclick="generateCredPassword(${idx})" title="Gerar senha" class="px-2.5 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-xl text-[11px] font-semibold transition shrink-0">Gerar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        window.updateLoginCredField = function(idx, field, val) {
+            if (!loginModalCredentials[idx]) return;
+            loginModalCredentials[idx][field] = val;
+        };
+
+        window.addLoginCredential = function() {
+            syncLoginCredentialsFromDOM();
+            const nextNum = loginModalCredentials.length + 1;
+            if (loginModalCredentials.length === 1 && !loginModalCredentials[0].label) {
+                loginModalCredentials[0].label = 'Acesso 1';
+            }
+            loginModalCredentials.push({
+                label: `Acesso ${nextNum}`,
+                username: '',
+                password: ''
+            });
+            renderLoginCredentialsList();
+            const newUsr = document.getElementById(`cred-username-${nextNum - 1}`);
+            if (newUsr) newUsr.focus();
+        };
+
+        window.removeLoginCredential = function(idx) {
+            syncLoginCredentialsFromDOM();
+            if (loginModalCredentials.length <= 1) return;
+            loginModalCredentials.splice(idx, 1);
+            renderLoginCredentialsList();
+        };
+
+        window.generateCredPassword = function(idx) {
+            syncLoginCredentialsFromDOM();
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+            let pass = '';
+            for (let i = 0; i < 14; i++) {
+                pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            loginModalCredentials[idx].password = pass;
+            renderLoginCredentialsList();
+        };
+
+        // --- Modal Form Handling (Create & Edit) ---
+        window.openModal = function(type, id = null, autoAddCredential = false) {
+            if (type === 'process') {
+                openProcessEditor(id);
+                return;
+            }
+            const modal = document.getElementById('item-modal');
+            const titleEl = document.getElementById('modal-title');
+            const fieldsEl = document.getElementById('modal-fields');
+            document.getElementById('item-type').value = type;
+            document.getElementById('item-id').value = id || '';
+
+            let item = null;
+            if (id) {
+                const collection = type === 'part' ? appData.parts : type === 'note' ? appData.notes : type === 'login' ? appData.logins : appData.processes;
+                item = collection.find(i => i.id === id);
+            }
+
+            if (type === 'part') {
+                titleEl.textContent = 'Nova Peça';
+                fieldsEl.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nome da Peça *</label>
+                            <input type="text" id="f-part-name" required placeholder="Ex: Filtro de Ar, Vela de Ignição..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Modelo / Chassi</label>
+                            <input type="text" id="f-part-model" placeholder="Ex: G20, X1, B48" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Código Principal *</label>
+                            <input type="text" id="f-part-code1" required placeholder="Ex: 12 41 8 671 505" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Descrição do Item</label>
+                            <input type="text" id="f-part-label1" value="Peça Principal" placeholder="Ex: Motor de Arranque" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">2º Código (Opcional)</label>
+                            <input type="text" id="f-part-code2" placeholder="Ex: 12 41 7 589 721" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Qual item é?</label>
+                            <input type="text" id="f-part-label2" placeholder="Ex: Parafuso Fixação (2x)" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Observações (Opcional)</label>
+                        <textarea id="f-part-notes" rows="2" placeholder="Detalhes técnicos, compatibilidade..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
+                    </div>
+                `;
+            } else if (type === 'note') {
+                titleEl.textContent = item ? 'Editar Anotação' : 'Nova Anotação';
+                fieldsEl.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Título *</label>
+                        <input type="text" id="f-title" required value="${item ? escapeAttr(item.title) : ''}" placeholder="Ex: Lembretes da semana..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Etiqueta</label>
+                            <input type="text" id="f-tag" value="${item ? escapeAttr(item.tag) : 'Trabalho'}" placeholder="Ex: Trabalho" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cor</label>
+                            <select id="f-color" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+                                <option value="blue" ${item?.color === 'blue' ? 'selected' : ''}>Azul</option>
+                                <option value="amber" ${item?.color === 'amber' ? 'selected' : ''}>Amarelo</option>
+                                <option value="emerald" ${item?.color === 'emerald' ? 'selected' : ''}>Verde</option>
+                                <option value="purple" ${item?.color === 'purple' ? 'selected' : ''}>Roxo</option>
+                                <option value="rose" ${item?.color === 'rose' ? 'selected' : ''}>Rosa</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Conteúdo *</label>
+                        <textarea id="f-content" rows="5" required placeholder="Escreva sua anotação..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">${item ? escapeHTML(item.content) : ''}</textarea>
+                    </div>
+                `;
+            } else if (type === 'login') {
+                titleEl.textContent = item ? 'Editar Login' : 'Novo Login';
+                loginModalEditingId = item ? item.id : null;
+
+                if (item) {
+                    const norm = normalizeLoginObject(item);
+                    loginModalCredentials = JSON.parse(JSON.stringify(norm.credentials));
+                } else {
+                    loginModalCredentials = [{ label: '', username: '', password: '' }];
+                }
+
+                fieldsEl.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Serviço ou Sistema *</label>
+                        <input type="text" id="f-service" required value="${item ? escapeAttr(item.service) : ''}" placeholder="Ex: NBS, Catálogo ETK..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Link (Opcional)</label>
+                        <input type="url" id="f-url" value="${item ? escapeAttr(item.url || '') : ''}" placeholder="https://..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-semibold uppercase text-slate-500">Acessos (Usuário e Senha)</label>
+                            <button type="button" onclick="addLoginCredential()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Adicionar acesso</span>
+                            </button>
+                        </div>
+                        <div id="login-credentials-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Observação (Opcional)</label>
+                        <input type="text" id="f-notes" value="${item ? escapeAttr(item.notes || '') : ''}" placeholder="Ex: Dois acessos para entrar no NBS..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+                    </div>
+                `;
+
+                renderLoginCredentialsList();
+
+                if (autoAddCredential) {
+                    addLoginCredential();
+                }
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeModal = function() {
+            const modal = document.getElementById('item-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            loginModalCredentials = [];
+            loginModalEditingId = null;
+        };
+
+        window.handleFormSubmit = function(e) {
+            e.preventDefault();
+            const type = document.getElementById('item-type').value;
+            const id = document.getElementById('item-id').value;
+
+            if (type === 'part') {
+                const codes = [];
+                const c1 = document.getElementById('f-part-code1').value.trim();
+                const l1 = document.getElementById('f-part-label1').value.trim();
+                if (c1) codes.push({ code: c1, label: l1 || 'Peça Principal' });
+
+                const c2 = document.getElementById('f-part-code2').value.trim();
+                const l2 = document.getElementById('f-part-label2').value.trim();
+                if (c2) codes.push({ code: c2, label: l2 || 'Item Adicional' });
+
+                const partObj = {
+                    id: 'pt_' + Date.now(),
+                    name: document.getElementById('f-part-name').value.trim(),
+                    model: document.getElementById('f-part-model').value.trim(),
+                    codes,
+                    notes: document.getElementById('f-part-notes').value.trim()
+                };
+
+                appData.parts.unshift(partObj);
+            } else if (type === 'note') {
+                const noteObj = {
+                    id: id || 'n_' + Date.now(),
+                    title: document.getElementById('f-title').value.trim(),
+                    tag: document.getElementById('f-tag').value.trim() || 'Geral',
+                    color: document.getElementById('f-color').value,
+                    content: document.getElementById('f-content').value.trim(),
+                    updatedAt: new Date().toLocaleDateString('pt-BR')
+                };
+
+                if (id) {
+                    const idx = appData.notes.findIndex(n => n.id === id);
+                    if (idx !== -1) appData.notes[idx] = noteObj;
+                } else {
+                    appData.notes.unshift(noteObj);
+                }
+            } else if (type === 'login') {
+                syncLoginCredentialsFromDOM();
+                const cleanedCreds = loginModalCredentials
+                    .map((c, idx) => ({
+                        label: (c.label || '').trim() || (loginModalCredentials.length > 1 ? `Acesso ${idx + 1}` : ''),
+                        username: (c.username || '').trim(),
+                        password: c.password || ''
+                    }))
+                    .filter(c => c.username !== '' || c.password !== '');
+
+                if (cleanedCreds.length === 0) {
+                    showToast('Informe pelo menos um usuário e senha.', 'error');
+                    return;
+                }
+
+                const loginObj = {
+                    id: id || 'l_' + Date.now(),
+                    service: document.getElementById('f-service').value.trim(),
+                    url: document.getElementById('f-url').value.trim(),
+                    credentials: cleanedCreds,
+                    notes: document.getElementById('f-notes').value.trim()
+                };
+
+                if (id) {
+                    const idx = appData.logins.findIndex(l => l.id === id);
+                    if (idx !== -1) appData.logins[idx] = loginObj;
+                } else {
+                    appData.logins.unshift(loginObj);
+                }
+            }
+
+            saveData();
+            closeModal();
+            renderAll();
+            showToast('Salvo na nuvem!');
+        };
+
+        // --- Deletion Confirmation ---
+        window.requestDelete = function(collectionName, id) {
+            deleteTarget = { collectionName, id };
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirm-delete-btn').onclick = () => {
+                if (deleteTarget) {
+                    appData[deleteTarget.collectionName] = appData[deleteTarget.collectionName].filter(item => item.id !== deleteTarget.id);
+                    saveData();
+                    renderAll();
+                    showToast('Item excluído.');
+                }
+                closeConfirmModal();
+            };
+        };
+
+        window.closeConfirmModal = function() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            deleteTarget = null;
+        };
+
+        // --- Backup Export & Import ---
+        window.exportData = function() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const date = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `portal-lucas-bmw-backup-${date}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup baixado!');
+        };
+
+        window.importData = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.notes) && Array.isArray(imported.logins) && Array.isArray(imported.processes)) {
+                        if (!Array.isArray(imported.parts)) imported.parts = [];
+                        imported.logins = imported.logins.map(normalizeLoginObject);
+                        imported.processes = imported.processes.map(normalizeProcessObject);
+                        appData = imported;
+                        saveData();
+                        renderAll();
+                        showToast('Backup restaurado!');
+                    } else {
+                        showToast('Arquivo inválido.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Erro ao ler arquivo.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        // --- Clipboard & Toast Utilities ---
+        window.copyText = function(text, message = 'Copiado!') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(message);
+            } catch (err) {
+                showToast('Erro ao copiar.', 'error');
+            }
+            document.body.removeChild(textarea);
+        };
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const isError = type === 'error';
+            
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all transform translate-y-2 opacity-0 ${isError ? 'bg-rose-600' : 'bg-slate-900 dark:bg-primary-600'}`;
+            toast.innerHTML = `
+                <i data-lucide="${isError ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- XSS Protection Helpers ---
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeAttr(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;')
+                .replace(/\n/g, '\\n');
+        }
+    </script>
+</body>
+</html>
