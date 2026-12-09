@@ -128,7 +128,7 @@
                             Portal Lucas BMW
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                            Acesso ao catálogo pessoal de códigos, acessos e guias técnicos compartilhados.
+                            Acesso ao catálogo de códigos, sistemas e guias técnicos.
                         </p>
                     </div>
                 </div>
@@ -340,10 +340,9 @@
                 </div>
             </button>
 
-            <!-- Gatilho discreto para baixar como Web App no celular -->
             <div class="pt-0.5 flex items-center justify-center">
                 <button type="button" onclick="triggerHiddenAppInstall()" title="Configuração do dispositivo" class="text-[10px] font-mono tracking-wider text-slate-400/40 dark:text-slate-600/50 hover:text-slate-400 dark:hover:text-slate-400 transition-colors select-none py-1 px-2">
-                    v3.0 • Portal BMW Shared
+                    v3.1 • Portal BMW
                 </button>
             </div>
         </div>
@@ -395,10 +394,6 @@
                     </span>
                     <span><strong>Acesso Rápido:</strong> Arraste qualquer card para cima, baixo ou para os lados para organizar conforme sua prioridade.</span>
                 </div>
-                <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Guias compartilhados ao vivo
-                </span>
             </div>
 
             <!-- Section: Peças & Códigos BMW -->
@@ -460,13 +455,8 @@
                             <i data-lucide="git-commit-vertical" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <div class="flex items-center gap-2">
-                                <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Procedimentos &amp; Guias Passo a Passo</h2>
-                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-                                    Compartilhado em Tempo Real
-                                </span>
-                            </div>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Sincronizado automaticamente para toda a equipe</p>
+                            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Procedimentos &amp; Guias Passo a Passo</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Guias privados da sua conta e guias públicos compartilhados</p>
                         </div>
                     </div>
                     <button onclick="openProcessEditor()" class="text-xs font-bold text-[#4D92F0] hover:underline">+ Novo guia</button>
@@ -624,7 +614,7 @@
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <span id="viewer-proc-category" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#1C69D4]/15 text-[#1C69D4]">Categoria</span>
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-500">Compartilhado</span>
+                        <span id="viewer-proc-visibility" class="px-2.5 py-0.5 rounded-md text-xs font-bold flex items-center gap-1"></span>
                         <span id="viewer-proc-counter" class="text-xs font-medium text-slate-500 dark:text-slate-400">0 etapas</span>
                     </div>
                     <h3 id="viewer-proc-title" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">Título do Guia</h3>
@@ -657,7 +647,7 @@
             <div id="viewer-steps-flow" class="p-4 sm:p-8 overflow-y-auto flex-1 space-y-0"></div>
 
             <div class="px-6 py-3.5 bg-white dark:bg-[#11161F] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-                <span class="text-xs text-slate-400">Alterações salvas aqui atualizam em tempo real para todos os usuários</span>
+                <span id="viewer-footer-hint" class="text-xs text-slate-400"></span>
                 <button onclick="closeProcessViewer()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-[#19212E] hover:bg-slate-200 dark:hover:bg-[#222D3E] text-slate-700 dark:text-slate-200 transition">
                     Fechar
                 </button>
@@ -675,7 +665,7 @@
                         <i data-lucide="workflow" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <span class="text-[10px] uppercase tracking-widest text-[#4D92F0] font-bold block">Construtor Técnico Compartilhado</span>
+                        <span class="text-[10px] uppercase tracking-widest text-[#4D92F0] font-bold block">Construtor de Procedimentos</span>
                         <h3 id="editor-proc-modal-title" class="text-base sm:text-lg font-extrabold">Criar Guia Passo a Passo</h3>
                     </div>
                 </div>
@@ -698,9 +688,27 @@
                             <input type="text" id="editor-proc-category" placeholder="Ex: Peças & ETK" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Objetivo / Resumo (Opcional)</label>
-                        <input type="text" id="editor-proc-desc" placeholder="Explique rapidamente quando usar este guia..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Objetivo / Resumo (Opcional)</label>
+                            <input type="text" id="editor-proc-desc" placeholder="Explique rapidamente quando usar este guia..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                        </div>
+
+                        <!-- Opção de Visibilidade: Privado ou Público -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Visibilidade do Guia</label>
+                            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl">
+                                <button type="button" id="vis-btn-private" onclick="setEditorVisibility('private')" class="py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                                    <span>Privado</span>
+                                </button>
+                                <button type="button" id="vis-btn-public" onclick="setEditorVisibility('public')" class="py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                                    <span>Público</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -733,7 +741,7 @@
                     </button>
                     <button type="button" onclick="saveProcessFromEditor()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#1C69D4] hover:bg-[#0653B6] text-white transition flex items-center gap-1.5">
                         <i data-lucide="save" class="w-4 h-4"></i>
-                        <span>Publicar para Todos</span>
+                        <span id="editor-save-btn-text">Salvar Guia</span>
                     </button>
                 </div>
             </div>
@@ -906,7 +914,7 @@
         const THEME_KEY = 'workhub_theme';
         const LOCAL_STEP_PROGRESS_KEY = 'bmw_shared_steps_progress_v1';
 
-        // --- PWA Setup (Dynamic Manifest + Icon + Install Prompt) ---
+        // --- PWA Setup ---
         let deferredInstallPrompt = null;
 
         function setupWebAppManifest() {
@@ -1001,7 +1009,6 @@
                             continue;
                         }
 
-                        // Converte estilos inline de negrito/itálico/sublinhado colados de Word/Docs/Sites
                         const fontWeight = child.style?.fontWeight || '';
                         const fontStyle = child.style?.fontStyle || '';
                         const textDec = child.style?.textDecoration || '';
@@ -1009,7 +1016,6 @@
                         const isItalic = fontStyle === 'italic';
                         const isUnderline = textDec.includes('underline');
 
-                        // Remove atributos perigosos e estilos externos (fundos brancos, fontes gigantes)
                         const href = tag === 'A' ? child.getAttribute('href') : null;
                         Array.from(child.attributes).forEach(attr => child.removeAttribute(attr.name));
 
@@ -1022,13 +1028,11 @@
                         cleanNode(child);
 
                         if (!allowedTags.has(tag)) {
-                            // Mantém o conteúdo interno mesmo se a tag não for permitida
                             while (child.firstChild) {
                                 node.insertBefore(child.firstChild, child);
                             }
                             child.remove();
                         } else {
-                            // Aplica tags semânticas se veio via CSS inline
                             let wrapped = child;
                             if (isBold && tag !== 'B' && tag !== 'STRONG') {
                                 const b = document.createElement('strong');
@@ -1209,6 +1213,7 @@
                     title: 'Consulta de Peças e Códigos no ETK pelo Chassi',
                     category: 'Peças & ETK',
                     description: 'Guia visual passo a passo para localizar o Part Number exato sem erro de aplicação.',
+                    visibility: 'private',
                     order: 0,
                     steps: [
                         {
@@ -1235,6 +1240,8 @@
         };
 
         let appData = JSON.parse(JSON.stringify(defaultData));
+        let privateProcesses = []; // Guias privados salvos na conta do usuário
+        let publicProcesses = [];  // Guias públicos na coleção shared_processes
         let currentTab = 'all';
         let searchQuery = '';
         let visiblePasswords = new Set();
@@ -1274,7 +1281,7 @@
             }
         }
 
-        // --- Progresso local individual dos passos (para não interferir nos outros usuários) ---
+        // --- Progresso local individual dos passos ---
         function getLocalStepProgressMap() {
             try {
                 return JSON.parse(localStorage.getItem(LOCAL_STEP_PROGRESS_KEY) || '{}');
@@ -1294,6 +1301,45 @@
             const map = getLocalStepProgressMap();
             delete map[processId];
             localStorage.setItem(LOCAL_STEP_PROGRESS_KEY, JSON.stringify(map));
+        }
+
+        // --- Combina guias privados + públicos sem duplicar ---
+        function rebuildMergedProcesses() {
+            const progressMap = getLocalStepProgressMap();
+            const mergedMap = new Map();
+
+            // Primeiro os guias privados da própria conta
+            privateProcesses.forEach((p, idx) => {
+                const norm = normalizeProcessObject({
+                    ...p,
+                    visibility: 'private',
+                    ownerUid: currentUser?.uid || ''
+                });
+                norm.order = typeof p.order === 'number' ? p.order : idx;
+                mergedMap.set(norm.id, norm);
+            });
+
+            // Depois os guias públicos (sobrescreve se o ID estiver público)
+            publicProcesses.forEach((p, idx) => {
+                const norm = normalizeProcessObject({
+                    ...p,
+                    visibility: 'public'
+                });
+                norm.order = typeof p.order === 'number' ? p.order : (privateProcesses.length + idx);
+                mergedMap.set(norm.id, norm);
+            });
+
+            const combined = Array.from(mergedMap.values()).map((proc) => {
+                const savedSteps = progressMap[proc.id] || {};
+                proc.steps = proc.steps.map((s, sIdx) => ({
+                    ...s,
+                    done: savedSteps[sIdx] !== undefined ? Boolean(savedSteps[sIdx]) : Boolean(s.done)
+                }));
+                return proc;
+            });
+
+            combined.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+            appData.processes = combined;
         }
 
         // --- Initialization ---
@@ -1321,6 +1367,8 @@
                     document.getElementById('auth-screen').classList.add('hidden');
                 } else {
                     currentUser = null;
+                    privateProcesses = [];
+                    publicProcesses = [];
                     if (unsubscribeFirestore) {
                         unsubscribeFirestore();
                         unsubscribeFirestore = null;
@@ -1504,16 +1552,6 @@
             };
         }
 
-        function normalizeWorkspaceData(raw) {
-            const parsed = raw || {};
-            return {
-                parts: Array.isArray(parsed.parts) ? parsed.parts : [],
-                notes: Array.isArray(parsed.notes) ? parsed.notes : [],
-                logins: Array.isArray(parsed.logins) ? parsed.logins.map(normalizeLoginObject) : [],
-                processes: appData.processes || []
-            };
-        }
-
         function setSyncIndicator(state) {
             const textEl = document.getElementById('sync-status-text');
             const dotEl = document.getElementById('sync-dot');
@@ -1534,60 +1572,50 @@
             }
         }
 
-        // --- Sincronização de Guias Compartilhados em Tempo Real (shared_processes) ---
+        // --- Sincronização de Guias Públicos (shared_processes) ---
         function connectSharedProcessesFirestore() {
             if (!db) return;
             const sharedColRef = collection(db, 'shared_processes');
 
             if (unsubscribeSharedProcesses) unsubscribeSharedProcesses();
-            unsubscribeSharedProcesses = onSnapshot(sharedColRef, async (querySnap) => {
-                // Se a coleção compartilhada ainda estiver vazia, semeia com o guia padrão
-                if (querySnap.empty && !querySnap.metadata.fromCache) {
-                    const seedProc = normalizeProcessObject(defaultData.processes[0]);
-                    await saveSharedProcessToCloud(seedProc, true);
-                    return;
-                }
-
-                const progressMap = getLocalStepProgressMap();
+            unsubscribeSharedProcesses = onSnapshot(sharedColRef, (querySnap) => {
                 const list = [];
-
                 querySnap.forEach((docSnap) => {
                     const raw = docSnap.data();
-                    const proc = normalizeProcessObject({ ...raw, id: docSnap.id });
-                    const savedSteps = progressMap[proc.id] || {};
-                    proc.steps = proc.steps.map((s, idx) => ({
-                        ...s,
-                        done: savedSteps[idx] !== undefined ? Boolean(savedSteps[idx]) : false
+                    list.push(normalizeProcessObject({
+                        ...raw,
+                        id: docSnap.id,
+                        visibility: 'public'
                     }));
-                    list.push(proc);
                 });
 
-                list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-                appData.processes = list;
+                publicProcesses = list;
+                rebuildMergedProcesses();
                 renderAll();
 
                 if (viewingProcessId) {
                     renderProcessViewerSteps();
                 }
             }, (err) => {
-                console.error('Erro ao sincronizar guias compartilhados:', err);
-                showToast('Verifique as regras do Firestore para shared_processes.', 'error');
+                console.warn('Coleção pública ainda sem permissão ou vazia:', err);
             });
         }
 
-        async function saveSharedProcessToCloud(procObj, silent = false) {
+        async function savePublicProcessToCloud(procObj) {
             if (!db || !currentUser) return;
             setSyncIndicator('saving');
             try {
                 const docRef = doc(db, 'shared_processes', procObj.id);
-                const authorName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Equipe BMW');
+                const authorName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Lucas BMW');
                 const payload = {
                     id: procObj.id,
                     title: procObj.title,
                     category: procObj.category,
                     description: procObj.description,
+                    visibility: 'public',
+                    ownerUid: procObj.ownerUid || currentUser.uid,
+                    ownerName: procObj.ownerName || authorName,
                     order: procObj.order ?? 0,
-                    updatedBy: authorName,
                     updatedAt: serverTimestamp(),
                     steps: procObj.steps.map(s => ({
                         title: s.title,
@@ -1600,55 +1628,61 @@
                 };
                 await setDoc(docRef, payload);
                 setSyncIndicator('synced');
-                if (!silent) showToast('Guia atualizado em tempo real para todos!');
             } catch (err) {
-                console.error('Erro ao salvar guia compartilhado:', err);
+                console.error('Erro ao publicar guia:', err);
                 setSyncIndicator('error');
-                showToast('Erro ao publicar guia compartilhado.', 'error');
+                showToast('Não foi possível publicar. Verifique as regras do Firestore.', 'error');
             }
         }
 
-        async function deleteSharedProcessFromCloud(processId) {
+        async function deletePublicProcessFromCloud(processId) {
             if (!db) return;
-            setSyncIndicator('saving');
             try {
                 await deleteDoc(doc(db, 'shared_processes', processId));
-                clearLocalStepProgress(processId);
-                setSyncIndicator('synced');
-                showToast('Guia removido para todos os usuários.');
             } catch (err) {
-                console.error('Erro ao excluir guia compartilhado:', err);
-                setSyncIndicator('error');
-                showToast('Erro ao excluir guia.', 'error');
+                console.warn('Erro ao remover guia da coleção pública:', err);
             }
         }
 
+        // --- Dados Pessoais do Usuário (inclui seus guias antigos e privados!) ---
         async function connectUserFirestore(uid) {
             const userDocRef = doc(db, 'users', uid, 'workspace', 'data');
 
             try {
                 const initialSnap = await getDoc(userDocRef);
                 if (!initialSnap.exists()) {
-                    const initialPayload = {
-                        parts: defaultData.parts,
-                        notes: defaultData.notes,
-                        logins: defaultData.logins
-                    };
+                    privateProcesses = defaultData.processes.map(p => normalizeProcessObject({
+                        ...p,
+                        visibility: 'private',
+                        ownerUid: uid
+                    }));
+                    appData.parts = defaultData.parts;
+                    appData.notes = defaultData.notes;
+                    appData.logins = defaultData.logins;
+                    rebuildMergedProcesses();
+
                     await setDoc(userDocRef, {
-                        ...initialPayload,
+                        parts: appData.parts,
+                        notes: appData.notes,
+                        logins: appData.logins,
+                        processes: privateProcesses,
                         updatedAt: serverTimestamp()
                     });
-                    appData = {
-                        ...normalizeWorkspaceData(initialPayload),
-                        processes: appData.processes
-                    };
                     checkLegacyLocalStorage();
                 } else {
                     const data = initialSnap.data();
-                    appData = {
-                        ...normalizeWorkspaceData(data),
-                        processes: appData.processes
-                    };
+                    appData.parts = Array.isArray(data.parts) ? data.parts : [];
+                    appData.notes = Array.isArray(data.notes) ? data.notes : [];
+                    appData.logins = Array.isArray(data.logins) ? data.logins.map(normalizeLoginObject) : [];
+                    // Recupera todos os seus guias anteriores salvos no seu documento!
+                    privateProcesses = Array.isArray(data.processes)
+                        ? data.processes.map(p => normalizeProcessObject({
+                            ...p,
+                            visibility: 'private',
+                            ownerUid: uid
+                        }))
+                        : [];
+                    rebuildMergedProcesses();
                 }
                 renderAll();
             } catch (e) {
@@ -1661,11 +1695,18 @@
                 if (!snapshot.exists()) return;
                 if (snapshot.metadata.hasPendingWrites) return;
                 isApplyingRemoteSnapshot = true;
-                const currentProcs = appData.processes;
-                appData = {
-                    ...normalizeWorkspaceData(snapshot.data()),
-                    processes: currentProcs
-                };
+                const data = snapshot.data();
+                appData.parts = Array.isArray(data.parts) ? data.parts : [];
+                appData.notes = Array.isArray(data.notes) ? data.notes : [];
+                appData.logins = Array.isArray(data.logins) ? data.logins.map(normalizeLoginObject) : [];
+                if (Array.isArray(data.processes)) {
+                    privateProcesses = data.processes.map(p => normalizeProcessObject({
+                        ...p,
+                        visibility: 'private',
+                        ownerUid: uid
+                    }));
+                    rebuildMergedProcesses();
+                }
                 renderAll();
                 setSyncIndicator('synced');
                 isApplyingRemoteSnapshot = false;
@@ -1682,7 +1723,9 @@
                 const parsed = JSON.parse(rawLegacy);
                 if (parsed && (parsed.parts?.length || parsed.notes?.length || parsed.logins?.length || parsed.processes?.length)) {
                     pendingLegacyData = {
-                        ...normalizeWorkspaceData(parsed),
+                        parts: Array.isArray(parsed.parts) ? parsed.parts : [],
+                        notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+                        logins: Array.isArray(parsed.logins) ? parsed.logins.map(normalizeLoginObject) : [],
                         processes: Array.isArray(parsed.processes) ? parsed.processes.map(normalizeProcessObject) : []
                     };
                     const modal = document.getElementById('migrate-modal');
@@ -1700,17 +1743,18 @@
             document.getElementById('migrate-modal').classList.remove('flex');
         };
 
-        window.confirmLocalMigration = async function() {
+        window.confirmLocalMigration = function() {
             if (pendingLegacyData) {
                 appData.parts = pendingLegacyData.parts;
                 appData.notes = pendingLegacyData.notes;
                 appData.logins = pendingLegacyData.logins;
+                privateProcesses = pendingLegacyData.processes.map(p => ({
+                    ...p,
+                    visibility: 'private',
+                    ownerUid: currentUser?.uid || ''
+                }));
+                rebuildMergedProcesses();
                 saveData();
-                if (pendingLegacyData.processes?.length) {
-                    for (const proc of pendingLegacyData.processes) {
-                        await saveSharedProcessToCloud(proc, true);
-                    }
-                }
                 renderAll();
                 showToast('Dados locais enviados para a nuvem!');
             }
@@ -1723,8 +1767,10 @@
                 title: p.title || 'Guia sem título',
                 category: p.category || 'Processo Geral',
                 description: p.description || '',
+                visibility: p.visibility === 'public' ? 'public' : 'private',
+                ownerUid: p.ownerUid || (currentUser?.uid || ''),
+                ownerName: p.ownerName || '',
                 order: typeof p.order === 'number' ? p.order : 0,
-                updatedBy: p.updatedBy || '',
                 steps: Array.isArray(p.steps) ? p.steps.map((s, i) => ({
                     title: s.title || `Etapa ${i + 1}`,
                     text: s.text || '',
@@ -1750,6 +1796,7 @@
                         parts: appData.parts,
                         notes: appData.notes,
                         logins: appData.logins,
+                        processes: privateProcesses,
                         updatedAt: serverTimestamp()
                     });
                     setSyncIndicator('synced');
@@ -1885,11 +1932,13 @@
                         appData[collection].splice(evt.newIndex, 0, movedItem);
 
                         if (collection === 'processes') {
-                            for (let i = 0; i < appData.processes.length; i++) {
-                                appData.processes[i].order = i;
-                                await saveSharedProcessToCloud(appData.processes[i], true);
-                            }
-                            showToast('Ordem dos guias atualizada!');
+                            appData.processes.forEach((proc, idx) => {
+                                proc.order = idx;
+                                const privIdx = privateProcesses.findIndex(p => p.id === proc.id);
+                                if (privIdx !== -1) privateProcesses[privIdx].order = idx;
+                            });
+                            saveData();
+                            showToast('Ordem dos guias salva!');
                         } else {
                             saveData();
                             showToast('Posição do card salva!');
@@ -2471,6 +2520,11 @@
             `}).join('');
         }
 
+        function isUserProcessOwner(proc) {
+            if (!proc.ownerUid || !currentUser) return true;
+            return proc.ownerUid === currentUser.uid;
+        }
+
         function renderProcesses(processes) {
             const grid = document.getElementById('grid-processes');
             if (processes.length === 0) {
@@ -2483,6 +2537,8 @@
                 const doneSteps = proc.steps.filter(s => s.done).length;
                 const videoCount = proc.steps.filter(s => s.videoUrl && s.videoUrl.trim() !== '').length;
                 const progress = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
+                const isPublic = proc.visibility === 'public';
+                const canManage = isUserProcessOwner(proc);
 
                 return `
                 <div data-id="${proc.id}" onclick="openProcessViewer('${proc.id}')" class="group cursor-pointer bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 hover:border-[#1C69D4] dark:hover:border-[#1C69D4] rounded-2xl p-5 shadow-xs hover:shadow-lg hover:shadow-[#1C69D4]/10 transition-all flex flex-col justify-between space-y-4">
@@ -2492,10 +2548,17 @@
                                 <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#1C69D4]/15 text-[#1C69D4] dark:text-[#4D92F0]">
                                     ${escapeHTML(proc.category || 'Processo')}
                                 </span>
-                                <span title="Sincronizado em tempo real com todos" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-500 flex items-center gap-1">
-                                    <i data-lucide="users" class="w-3 h-3"></i>
-                                    <span>Ao vivo</span>
+                                ${isPublic ? `
+                                <span title="Visível para todos os usuários" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-500 flex items-center gap-1">
+                                    <i data-lucide="globe" class="w-3 h-3"></i>
+                                    <span>Público</span>
                                 </span>
+                                ` : `
+                                <span title="Visível apenas na sua conta" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-500/15 text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                                    <i data-lucide="lock" class="w-3 h-3"></i>
+                                    <span>Privado</span>
+                                </span>
+                                `}
                                 ${videoCount > 0 ? `
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-500 flex items-center gap-1">
                                     <i data-lucide="play-circle" class="w-3 h-3"></i>
@@ -2503,6 +2566,7 @@
                                 </span>
                                 ` : ''}
                             </div>
+                            ${canManage ? `
                             <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
                                 <button onclick="openProcessEditor('${proc.id}')" title="Editar guia" class="p-1.5 text-slate-400 hover:text-[#1C69D4] rounded-lg hover:bg-slate-100 dark:hover:bg-[#19212E]">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -2511,6 +2575,7 @@
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
+                            ` : ''}
                         </div>
 
                         <div>
@@ -2547,20 +2612,6 @@
             if (!proc) return;
             viewingProcessId = processId;
 
-            document.getElementById('viewer-proc-category').textContent = proc.category || 'Processo';
-            document.getElementById('viewer-proc-title').textContent = proc.title;
-            const descEl = document.getElementById('viewer-proc-desc');
-            descEl.textContent = proc.description || '';
-            descEl.classList.toggle('hidden', !proc.description);
-
-            document.getElementById('viewer-edit-btn').onclick = () => {
-                closeProcessViewer();
-                openProcessEditor(processId);
-            };
-            document.getElementById('viewer-reset-btn').onclick = () => {
-                resetProcessSteps(processId);
-            };
-
             renderProcessViewerSteps();
 
             const modal = document.getElementById('process-viewer-modal');
@@ -2581,11 +2632,40 @@
             const proc = appData.processes.find(p => p.id === viewingProcessId);
             if (!proc) return;
 
+            const isPublic = proc.visibility === 'public';
+            const canManage = isUserProcessOwner(proc);
+
             document.getElementById('viewer-proc-category').textContent = proc.category || 'Processo';
             document.getElementById('viewer-proc-title').textContent = proc.title;
+
+            const visBadge = document.getElementById('viewer-proc-visibility');
+            if (isPublic) {
+                visBadge.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-500 flex items-center gap-1';
+                visBadge.innerHTML = `<i data-lucide="globe" class="w-3 h-3"></i><span>Público</span>`;
+            } else {
+                visBadge.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-500/15 text-slate-500 dark:text-slate-400 flex items-center gap-1';
+                visBadge.innerHTML = `<i data-lucide="lock" class="w-3 h-3"></i><span>Privado</span>`;
+            }
+
             const descEl = document.getElementById('viewer-proc-desc');
             descEl.textContent = proc.description || '';
             descEl.classList.toggle('hidden', !proc.description);
+
+            const editBtn = document.getElementById('viewer-edit-btn');
+            editBtn.classList.toggle('hidden', !canManage);
+            editBtn.onclick = () => {
+                const pid = proc.id;
+                closeProcessViewer();
+                openProcessEditor(pid);
+            };
+            document.getElementById('viewer-reset-btn').onclick = () => {
+                resetProcessSteps(proc.id);
+            };
+
+            const hintEl = document.getElementById('viewer-footer-hint');
+            hintEl.textContent = isPublic
+                ? (proc.ownerName ? `Guia público criado por ${proc.ownerName}` : 'Guia público visível para todos os usuários')
+                : 'Guia privado • Visível apenas na sua conta';
 
             const total = proc.steps.length;
             const done = proc.steps.filter(s => s.done).length;
@@ -2714,6 +2794,26 @@
         }
 
         // --- Didactic Step-by-Step Builder / Editor ---
+        window.setEditorVisibility = function(vis) {
+            if (!activeProcessDraft) return;
+            activeProcessDraft.visibility = vis === 'public' ? 'public' : 'private';
+
+            const privBtn = document.getElementById('vis-btn-private');
+            const pubBtn = document.getElementById('vis-btn-public');
+            const saveText = document.getElementById('editor-save-btn-text');
+
+            if (activeProcessDraft.visibility === 'public') {
+                pubBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow-xs transition';
+                privBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition';
+                if (saveText) saveText.textContent = 'Salvar como Público';
+            } else {
+                privBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-[#1C69D4] text-white shadow-xs transition';
+                pubBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition';
+                if (saveText) saveText.textContent = 'Salvar como Privado';
+            }
+            lucide.createIcons();
+        };
+
         window.openProcessEditor = function(processId = null) {
             const modal = document.getElementById('process-editor-modal');
             const titleHeader = document.getElementById('editor-proc-modal-title');
@@ -2722,13 +2822,16 @@
                 const existing = appData.processes.find(p => p.id === processId);
                 if (!existing) return;
                 activeProcessDraft = JSON.parse(JSON.stringify(normalizeProcessObject(existing)));
-                titleHeader.textContent = 'Editar Guia Compartilhado';
+                titleHeader.textContent = 'Editar Guia Passo a Passo';
             } else {
                 activeProcessDraft = {
                     id: 'p_' + Date.now(),
                     title: '',
                     category: 'Peças & ETK',
                     description: '',
+                    visibility: 'private',
+                    ownerUid: currentUser?.uid || '',
+                    ownerName: currentUser?.displayName || (currentUser?.email ? currentUser.email.split('@')[0] : ''),
                     order: 0,
                     steps: [
                         {
@@ -2742,7 +2845,7 @@
                         }
                     ]
                 };
-                titleHeader.textContent = 'Novo Guia Compartilhado';
+                titleHeader.textContent = 'Criar Guia Passo a Passo';
             }
 
             document.getElementById('editor-proc-id').value = activeProcessDraft.id;
@@ -2750,6 +2853,7 @@
             document.getElementById('editor-proc-category').value = activeProcessDraft.category;
             document.getElementById('editor-proc-desc').value = activeProcessDraft.description;
 
+            setEditorVisibility(activeProcessDraft.visibility);
             renderEditorSteps();
 
             modal.classList.remove('hidden');
@@ -3124,13 +3228,18 @@
                 return;
             }
 
-            const existingIdx = appData.processes.findIndex(p => p.id === activeProcessDraft.id);
+            const authorName = currentUser?.displayName || (currentUser?.email ? currentUser.email.split('@')[0] : 'Lucas BMW');
+            const isPublic = activeProcessDraft.visibility === 'public';
+
             const finalProc = {
                 id: activeProcessDraft.id,
                 title: activeProcessDraft.title.trim(),
                 category: activeProcessDraft.category.trim() || 'Processo Geral',
                 description: activeProcessDraft.description.trim(),
-                order: existingIdx !== -1 ? appData.processes[existingIdx].order : 0,
+                visibility: isPublic ? 'public' : 'private',
+                ownerUid: activeProcessDraft.ownerUid || (currentUser?.uid || ''),
+                ownerName: activeProcessDraft.ownerName || authorName,
+                order: activeProcessDraft.order ?? 0,
                 steps: validSteps.map((s, i) => ({
                     title: s.title.trim() || `Etapa ${i + 1}`,
                     text: sanitizeRichHTML(s.text),
@@ -3142,7 +3251,27 @@
                 }))
             };
 
-            await saveSharedProcessToCloud(finalProc, false);
+            if (isPublic) {
+                // Salva como Público na coleção compartilhada e remove da lista privada se estava lá
+                await savePublicProcessToCloud(finalProc);
+                privateProcesses = privateProcesses.filter(p => p.id !== finalProc.id);
+                saveData();
+                showToast('Guia salvo como Público!');
+            } else {
+                // Salva como Privado na conta do usuário e remove da coleção pública caso antes fosse público
+                const privIdx = privateProcesses.findIndex(p => p.id === finalProc.id);
+                if (privIdx !== -1) {
+                    privateProcesses[privIdx] = finalProc;
+                } else {
+                    privateProcesses.unshift(finalProc);
+                }
+                await deletePublicProcessFromCloud(finalProc.id);
+                saveData();
+                showToast('Guia salvo como Privado!');
+            }
+
+            rebuildMergedProcesses();
+            renderAll();
             closeProcessEditor();
             openProcessViewer(finalProc.id);
         };
@@ -3520,8 +3649,9 @@
             const modal = document.getElementById('confirm-modal');
             const descEl = document.getElementById('confirm-modal-desc');
 
-            if (collectionName === 'processes') {
-                descEl.textContent = 'Tem certeza que deseja excluir este guia? Ele será removido em tempo real para todos os usuários.';
+            const targetProc = collectionName === 'processes' ? appData.processes.find(p => p.id === id) : null;
+            if (targetProc && targetProc.visibility === 'public') {
+                descEl.textContent = 'Tem certeza que deseja excluir este guia público? Ele deixará de aparecer para todos os usuários.';
             } else {
                 descEl.textContent = 'Tem certeza que deseja excluir este item? Essa ação não pode ser desfeita.';
             }
@@ -3532,7 +3662,13 @@
             document.getElementById('confirm-delete-btn').onclick = async () => {
                 if (deleteTarget) {
                     if (deleteTarget.collectionName === 'processes') {
-                        await deleteSharedProcessFromCloud(deleteTarget.id);
+                        privateProcesses = privateProcesses.filter(p => p.id !== deleteTarget.id);
+                        await deletePublicProcessFromCloud(deleteTarget.id);
+                        clearLocalStepProgress(deleteTarget.id);
+                        rebuildMergedProcesses();
+                        saveData();
+                        renderAll();
+                        showToast('Guia excluído.');
                     } else {
                         appData[deleteTarget.collectionName] = appData[deleteTarget.collectionName].filter(item => item.id !== deleteTarget.id);
                         saveData();
@@ -3580,12 +3716,17 @@
                         appData.parts = imported.parts;
                         appData.notes = imported.notes;
                         appData.logins = imported.logins.map(normalizeLoginObject);
-                        saveData();
 
-                        for (const p of imported.processes) {
-                            await saveSharedProcessToCloud(normalizeProcessObject(p), true);
+                        privateProcesses = imported.processes
+                            .filter(p => p.visibility !== 'public')
+                            .map(p => normalizeProcessObject({ ...p, visibility: 'private', ownerUid: currentUser?.uid || '' }));
+
+                        for (const p of imported.processes.filter(p => p.visibility === 'public')) {
+                            await savePublicProcessToCloud(normalizeProcessObject({ ...p, visibility: 'public' }));
                         }
 
+                        rebuildMergedProcesses();
+                        saveData();
                         renderAll();
                         showToast('Backup restaurado!');
                     } else {
