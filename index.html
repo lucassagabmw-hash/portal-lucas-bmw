@@ -20,6 +20,8 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SortableJS (Arrastar e Soltar Cards) -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
     
     <script>
         tailwind.config = {
@@ -57,6 +59,45 @@
         .m-stripe {
             background: linear-gradient(90deg, #0066B1 0%, #0066B1 33.33%, #1D3A70 33.33%, #1D3A70 66.66%, #E22718 66.66%, #E22718 100%);
         }
+        /* Estilos do Editor Rich Text & Conteúdo Formatado */
+        .rich-editor:empty:before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            pointer-events: none;
+        }
+        .rich-content b, .rich-content strong,
+        .rich-editor b, .rich-editor strong {
+            font-weight: 800;
+        }
+        .rich-content i, .rich-content em,
+        .rich-editor i, .rich-editor em {
+            font-style: italic;
+        }
+        .rich-content u, .rich-editor u {
+            text-decoration: underline;
+        }
+        .rich-content ul, .rich-editor ul {
+            list-style-type: disc;
+            padding-left: 1.35rem;
+            margin: 0.35rem 0;
+        }
+        .rich-content ol, .rich-editor ol {
+            list-style-type: decimal;
+            padding-left: 1.35rem;
+            margin: 0.35rem 0;
+        }
+        .rich-content a, .rich-editor a {
+            color: #1C69D4;
+            text-decoration: underline;
+        }
+        /* Estilo ao arrastar cards */
+        .sortable-ghost {
+            opacity: 0.35;
+            border: 2px dashed #1C69D4 !important;
+        }
+        .sortable-chosen {
+            cursor: grabbing !important;
+        }
     </style>
 </head>
 <body class="bg-[#F4F6F9] text-slate-900 dark:bg-[#0A0D12] dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col md:flex-row overflow-x-hidden antialiased selection:bg-[#1C69D4] selection:text-white">
@@ -87,7 +128,7 @@
                             Portal Lucas BMW
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                            Acesso ao catálogo pessoal de códigos, acessos e guias técnicos.
+                            Acesso ao catálogo pessoal de códigos, acessos e guias técnicos compartilhados.
                         </p>
                     </div>
                 </div>
@@ -235,8 +276,8 @@
             <nav class="px-3 space-y-1">
                 <button onclick="setTab('all')" data-tab="all" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
                     <div class="flex items-center gap-3">
-                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                        <span>Visão Geral</span>
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <span>Acesso Rápido</span>
                     </div>
                     <span id="count-all" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-slate-100 dark:bg-[#19212E] text-slate-500 dark:text-slate-400 font-bold">0</span>
                 </button>
@@ -302,7 +343,7 @@
             <!-- Gatilho discreto para baixar como Web App no celular -->
             <div class="pt-0.5 flex items-center justify-center">
                 <button type="button" onclick="triggerHiddenAppInstall()" title="Configuração do dispositivo" class="text-[10px] font-mono tracking-wider text-slate-400/40 dark:text-slate-600/50 hover:text-slate-400 dark:hover:text-slate-400 transition-colors select-none py-1 px-2">
-                    v2.6 • Portal BMW
+                    v3.0 • Portal BMW Shared
                 </button>
             </div>
         </div>
@@ -346,6 +387,20 @@
         <!-- Workspace Content -->
         <div class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-10">
 
+            <!-- Dica visual de Acesso Rápido (Arrastar cards) -->
+            <div id="quick-access-banner" class="bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2.5 text-slate-600 dark:text-slate-300">
+                    <span class="p-1.5 rounded-lg bg-[#1C69D4]/15 text-[#1C69D4]">
+                        <i data-lucide="move" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <span><strong>Acesso Rápido:</strong> Arraste qualquer card para cima, baixo ou para os lados para organizar conforme sua prioridade.</span>
+                </div>
+                <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Guias compartilhados ao vivo
+                </span>
+            </div>
+
             <!-- Section: Peças & Códigos BMW -->
             <section id="section-parts" class="space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-3">
@@ -355,7 +410,7 @@
                         </div>
                         <div>
                             <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Catálogo de Peças &amp; Part Numbers</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Clique no cartão para abrir o conjunto completo e copiar códigos</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Clique para abrir ou arraste o card para reordenar</p>
                         </div>
                     </div>
                     <button onclick="openModal('part')" class="text-xs font-bold text-[#1C69D4] hover:text-[#4D92F0] transition">+ Nova peça</button>
@@ -405,8 +460,13 @@
                             <i data-lucide="git-commit-vertical" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Procedimentos &amp; Guias Passo a Passo</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Fluxos visuais com vídeos do Drive, prints e instruções</p>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Procedimentos &amp; Guias Passo a Passo</h2>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                                    Compartilhado em Tempo Real
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Sincronizado automaticamente para toda a equipe</p>
                         </div>
                     </div>
                     <button onclick="openProcessEditor()" class="text-xs font-bold text-[#4D92F0] hover:underline">+ Novo guia</button>
@@ -564,6 +624,7 @@
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <span id="viewer-proc-category" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#1C69D4]/15 text-[#1C69D4]">Categoria</span>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-500">Compartilhado</span>
                         <span id="viewer-proc-counter" class="text-xs font-medium text-slate-500 dark:text-slate-400">0 etapas</span>
                     </div>
                     <h3 id="viewer-proc-title" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">Título do Guia</h3>
@@ -585,7 +646,7 @@
 
             <div class="px-5 sm:px-7 py-3 bg-white/80 dark:bg-[#11161F]/80 border-b border-slate-200 dark:border-slate-800 shrink-0">
                 <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-                    <span class="text-slate-600 dark:text-slate-300">Progresso do Procedimento</span>
+                    <span class="text-slate-600 dark:text-slate-300">Seu Progresso de Leitura</span>
                     <span id="viewer-progress-label" class="text-[#1C69D4]">0%</span>
                 </div>
                 <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -596,7 +657,7 @@
             <div id="viewer-steps-flow" class="p-4 sm:p-8 overflow-y-auto flex-1 space-y-0"></div>
 
             <div class="px-6 py-3.5 bg-white dark:bg-[#11161F] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-                <span class="text-xs text-slate-400">Clique nas imagens para ampliar ou assista ao vídeo direto na etapa</span>
+                <span class="text-xs text-slate-400">Alterações salvas aqui atualizam em tempo real para todos os usuários</span>
                 <button onclick="closeProcessViewer()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-[#19212E] hover:bg-slate-200 dark:hover:bg-[#222D3E] text-slate-700 dark:text-slate-200 transition">
                     Fechar
                 </button>
@@ -614,7 +675,7 @@
                         <i data-lucide="workflow" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <span class="text-[10px] uppercase tracking-widest text-[#4D92F0] font-bold block">Construtor Técnico</span>
+                        <span class="text-[10px] uppercase tracking-widest text-[#4D92F0] font-bold block">Construtor Técnico Compartilhado</span>
                         <h3 id="editor-proc-modal-title" class="text-base sm:text-lg font-extrabold">Criar Guia Passo a Passo</h3>
                     </div>
                 </div>
@@ -647,7 +708,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h4 class="text-sm font-extrabold text-slate-800 dark:text-white">Etapas, Vídeos &amp; Conexões</h4>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Organize a sequência, anexe vídeos do Drive, prints e defina as setas.</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Cole textos com formatação (negrito, listas), anexe vídeos do Drive e prints.</p>
                         </div>
                         <button type="button" onclick="addEditorStep()" class="px-3.5 py-2 bg-[#1C69D4] hover:bg-[#0653B6] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
                             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -672,7 +733,7 @@
                     </button>
                     <button type="button" onclick="saveProcessFromEditor()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#1C69D4] hover:bg-[#0653B6] text-white transition flex items-center gap-1.5">
                         <i data-lucide="save" class="w-4 h-4"></i>
-                        <span>Salvar Guia</span>
+                        <span>Publicar para Todos</span>
                     </button>
                 </div>
             </div>
@@ -728,7 +789,7 @@
                 </div>
                 <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Excluir registro?</h3>
             </div>
-            <p class="text-sm text-slate-600 dark:text-slate-400">Tem certeza que deseja excluir este item? Essa ação não pode ser desfeita.</p>
+            <p id="confirm-modal-desc" class="text-sm text-slate-600 dark:text-slate-400">Tem certeza que deseja excluir este item? Essa ação não pode ser desfeita.</p>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#19212E]">Cancelar</button>
                 <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-[#E22718] hover:bg-rose-700 text-white">Excluir</button>
@@ -825,6 +886,8 @@
             doc,
             getDoc,
             setDoc,
+            deleteDoc,
+            collection,
             onSnapshot,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
@@ -841,6 +904,7 @@
 
         const LEGACY_STORAGE_KEY = 'workhub_data_v1';
         const THEME_KEY = 'workhub_theme';
+        const LOCAL_STEP_PROGRESS_KEY = 'bmw_shared_steps_progress_v1';
 
         // --- PWA Setup (Dynamic Manifest + Icon + Install Prompt) ---
         let deferredInstallPrompt = null;
@@ -919,16 +983,92 @@
             closePwaModal();
         };
 
+        // --- Sanitização de HTML Rico (Preserva Formatação ao Colar) ---
+        function sanitizeRichHTML(dirtyHtml) {
+            if (!dirtyHtml) return '';
+            const temp = document.createElement('div');
+            temp.innerHTML = dirtyHtml;
+
+            const allowedTags = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'BR', 'P', 'DIV', 'UL', 'OL', 'LI', 'A', 'SPAN', 'CODE', 'PRE']);
+
+            function cleanNode(node) {
+                const children = Array.from(node.childNodes);
+                for (const child of children) {
+                    if (child.nodeType === Node.ELEMENT_NODE) {
+                        const tag = child.tagName.toUpperCase();
+                        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'META' || tag === 'LINK') {
+                            child.remove();
+                            continue;
+                        }
+
+                        // Converte estilos inline de negrito/itálico/sublinhado colados de Word/Docs/Sites
+                        const fontWeight = child.style?.fontWeight || '';
+                        const fontStyle = child.style?.fontStyle || '';
+                        const textDec = child.style?.textDecoration || '';
+                        const isBold = fontWeight === 'bold' || parseInt(fontWeight, 10) >= 600;
+                        const isItalic = fontStyle === 'italic';
+                        const isUnderline = textDec.includes('underline');
+
+                        // Remove atributos perigosos e estilos externos (fundos brancos, fontes gigantes)
+                        const href = tag === 'A' ? child.getAttribute('href') : null;
+                        Array.from(child.attributes).forEach(attr => child.removeAttribute(attr.name));
+
+                        if (tag === 'A' && href && (href.startsWith('http://') || href.startsWith('https://'))) {
+                            child.setAttribute('href', href);
+                            child.setAttribute('target', '_blank');
+                            child.setAttribute('rel', 'noopener noreferrer');
+                        }
+
+                        cleanNode(child);
+
+                        if (!allowedTags.has(tag)) {
+                            // Mantém o conteúdo interno mesmo se a tag não for permitida
+                            while (child.firstChild) {
+                                node.insertBefore(child.firstChild, child);
+                            }
+                            child.remove();
+                        } else {
+                            // Aplica tags semânticas se veio via CSS inline
+                            let wrapped = child;
+                            if (isBold && tag !== 'B' && tag !== 'STRONG') {
+                                const b = document.createElement('strong');
+                                wrapped.parentNode.insertBefore(b, wrapped);
+                                b.appendChild(wrapped);
+                                wrapped = b;
+                            }
+                            if (isItalic && tag !== 'I' && tag !== 'EM') {
+                                const em = document.createElement('em');
+                                wrapped.parentNode.insertBefore(em, wrapped);
+                                em.appendChild(wrapped);
+                                wrapped = em;
+                            }
+                            if (isUnderline && tag !== 'U') {
+                                const u = document.createElement('u');
+                                wrapped.parentNode.insertBefore(u, wrapped);
+                                u.appendChild(wrapped);
+                            }
+                        }
+                    }
+                }
+            }
+
+            cleanNode(temp);
+            return temp.innerHTML.trim();
+        }
+
+        function stripHtmlToPlainText(html) {
+            if (!html) return '';
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            return (temp.textContent || temp.innerText || '').trim();
+        }
+
         // --- Google Drive Video URL Converter ---
         function parseGoogleDriveVideoUrl(rawUrl) {
             if (!rawUrl) return null;
             const trimmed = rawUrl.trim();
             if (!trimmed) return null;
 
-            // Extrai o ID do arquivo em formatos comuns do Google Drive:
-            // - https://drive.google.com/file/d/FILE_ID/view?usp=sharing
-            // - https://drive.google.com/open?id=FILE_ID
-            // - https://drive.google.com/uc?id=FILE_ID
             const fileIdMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
             if (fileIdMatch && fileIdMatch[1]) {
                 return {
@@ -937,7 +1077,6 @@
                 };
             }
 
-            // Caso o usuário já tenha colado um link /preview ou embed externo
             if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
                 return {
                     embedUrl: trimmed,
@@ -1070,10 +1209,11 @@
                     title: 'Consulta de Peças e Códigos no ETK pelo Chassi',
                     category: 'Peças & ETK',
                     description: 'Guia visual passo a passo para localizar o Part Number exato sem erro de aplicação.',
+                    order: 0,
                     steps: [
                         {
                             title: 'Identificar os 7 últimos dígitos do Chassi (VIN)',
-                            text: 'Pegue a numeração do chassi na Ordem de Serviço ou no para-brisa do veículo e separe apenas os 7 últimos caracteres (ex: FH48291). Insira no campo VIN do ETK e clique em Pesquisar.',
+                            text: 'Pegue a numeração do chassi na <strong>Ordem de Serviço</strong> ou no para-brisa do veículo e separe apenas os <strong>7 últimos caracteres</strong> (ex: <code>FH48291</code>). Insira no campo VIN do ETK e clique em Pesquisar.',
                             tip: 'Nunca pesquise apenas pelo ano/modelo genérico, pois freios M Sport e sensores mudam conforme o pacote de fábrica.',
                             arrowLabel: 'Com o carro carregado no ETK, avançar para os grupos',
                             videoUrl: '',
@@ -1082,7 +1222,7 @@
                         },
                         {
                             title: 'Navegar até o Grupo Principal e Subgrupo',
-                            text: 'Abra a árvore de grupos (ex: Grupo 11 para Motor, Grupo 34 para Freios) e clique na ilustração correspondente à peça solicitada pelo mecânico ou consultor.',
+                            text: 'Abra a árvore de grupos (ex: <strong>Grupo 11</strong> para Motor, <strong>Grupo 34</strong> para Freios) e clique na ilustração correspondente à peça solicitada pelo mecânico ou consultor.',
                             tip: 'Confira as observações de opção (ex: S337A = Pacote M Sport) e datas de fabricação antes de copiar o código.',
                             arrowLabel: 'Copiar o código de 11 dígitos e ir para o estoque',
                             videoUrl: '',
@@ -1103,6 +1243,7 @@
         let isPartEditMode = false;
         let activeProcessDraft = null;
         let viewingProcessId = null;
+        let sortableInstances = [];
 
         let loginModalCredentials = [];
         let loginModalEditingId = null;
@@ -1110,6 +1251,7 @@
         let isEmailSignUpMode = false;
         let currentUser = null;
         let unsubscribeFirestore = null;
+        let unsubscribeSharedProcesses = null;
         let saveDebounceTimer = null;
         let isApplyingRemoteSnapshot = false;
         let pendingLegacyData = null;
@@ -1130,6 +1272,28 @@
             } catch (err) {
                 console.error('Erro ao inicializar Firebase:', err);
             }
+        }
+
+        // --- Progresso local individual dos passos (para não interferir nos outros usuários) ---
+        function getLocalStepProgressMap() {
+            try {
+                return JSON.parse(localStorage.getItem(LOCAL_STEP_PROGRESS_KEY) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        function setLocalStepProgress(processId, stepIndex, isDone) {
+            const map = getLocalStepProgressMap();
+            if (!map[processId]) map[processId] = {};
+            map[processId][stepIndex] = Boolean(isDone);
+            localStorage.setItem(LOCAL_STEP_PROGRESS_KEY, JSON.stringify(map));
+        }
+
+        function clearLocalStepProgress(processId) {
+            const map = getLocalStepProgressMap();
+            delete map[processId];
+            localStorage.setItem(LOCAL_STEP_PROGRESS_KEY, JSON.stringify(map));
         }
 
         // --- Initialization ---
@@ -1153,12 +1317,17 @@
                     currentUser = user;
                     updateUserProfileUI(user);
                     await connectUserFirestore(user.uid);
+                    connectSharedProcessesFirestore();
                     document.getElementById('auth-screen').classList.add('hidden');
                 } else {
                     currentUser = null;
                     if (unsubscribeFirestore) {
                         unsubscribeFirestore();
                         unsubscribeFirestore = null;
+                    }
+                    if (unsubscribeSharedProcesses) {
+                        unsubscribeSharedProcesses();
+                        unsubscribeSharedProcesses = null;
                     }
                     document.getElementById('auth-loading').classList.add('hidden');
                     document.getElementById('auth-actions').classList.remove('hidden');
@@ -1341,7 +1510,7 @@
                 parts: Array.isArray(parsed.parts) ? parsed.parts : [],
                 notes: Array.isArray(parsed.notes) ? parsed.notes : [],
                 logins: Array.isArray(parsed.logins) ? parsed.logins.map(normalizeLoginObject) : [],
-                processes: Array.isArray(parsed.processes) ? parsed.processes.map(normalizeProcessObject) : []
+                processes: appData.processes || []
             };
         }
 
@@ -1365,21 +1534,121 @@
             }
         }
 
+        // --- Sincronização de Guias Compartilhados em Tempo Real (shared_processes) ---
+        function connectSharedProcessesFirestore() {
+            if (!db) return;
+            const sharedColRef = collection(db, 'shared_processes');
+
+            if (unsubscribeSharedProcesses) unsubscribeSharedProcesses();
+            unsubscribeSharedProcesses = onSnapshot(sharedColRef, async (querySnap) => {
+                // Se a coleção compartilhada ainda estiver vazia, semeia com o guia padrão
+                if (querySnap.empty && !querySnap.metadata.fromCache) {
+                    const seedProc = normalizeProcessObject(defaultData.processes[0]);
+                    await saveSharedProcessToCloud(seedProc, true);
+                    return;
+                }
+
+                const progressMap = getLocalStepProgressMap();
+                const list = [];
+
+                querySnap.forEach((docSnap) => {
+                    const raw = docSnap.data();
+                    const proc = normalizeProcessObject({ ...raw, id: docSnap.id });
+                    const savedSteps = progressMap[proc.id] || {};
+                    proc.steps = proc.steps.map((s, idx) => ({
+                        ...s,
+                        done: savedSteps[idx] !== undefined ? Boolean(savedSteps[idx]) : false
+                    }));
+                    list.push(proc);
+                });
+
+                list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+                appData.processes = list;
+                renderAll();
+
+                if (viewingProcessId) {
+                    renderProcessViewerSteps();
+                }
+            }, (err) => {
+                console.error('Erro ao sincronizar guias compartilhados:', err);
+                showToast('Verifique as regras do Firestore para shared_processes.', 'error');
+            });
+        }
+
+        async function saveSharedProcessToCloud(procObj, silent = false) {
+            if (!db || !currentUser) return;
+            setSyncIndicator('saving');
+            try {
+                const docRef = doc(db, 'shared_processes', procObj.id);
+                const authorName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Equipe BMW');
+                const payload = {
+                    id: procObj.id,
+                    title: procObj.title,
+                    category: procObj.category,
+                    description: procObj.description,
+                    order: procObj.order ?? 0,
+                    updatedBy: authorName,
+                    updatedAt: serverTimestamp(),
+                    steps: procObj.steps.map(s => ({
+                        title: s.title,
+                        text: s.text,
+                        tip: s.tip,
+                        arrowLabel: s.arrowLabel,
+                        videoUrl: s.videoUrl,
+                        images: s.images || []
+                    }))
+                };
+                await setDoc(docRef, payload);
+                setSyncIndicator('synced');
+                if (!silent) showToast('Guia atualizado em tempo real para todos!');
+            } catch (err) {
+                console.error('Erro ao salvar guia compartilhado:', err);
+                setSyncIndicator('error');
+                showToast('Erro ao publicar guia compartilhado.', 'error');
+            }
+        }
+
+        async function deleteSharedProcessFromCloud(processId) {
+            if (!db) return;
+            setSyncIndicator('saving');
+            try {
+                await deleteDoc(doc(db, 'shared_processes', processId));
+                clearLocalStepProgress(processId);
+                setSyncIndicator('synced');
+                showToast('Guia removido para todos os usuários.');
+            } catch (err) {
+                console.error('Erro ao excluir guia compartilhado:', err);
+                setSyncIndicator('error');
+                showToast('Erro ao excluir guia.', 'error');
+            }
+        }
+
         async function connectUserFirestore(uid) {
             const userDocRef = doc(db, 'users', uid, 'workspace', 'data');
 
             try {
                 const initialSnap = await getDoc(userDocRef);
                 if (!initialSnap.exists()) {
-                    const initialPayload = JSON.parse(JSON.stringify(defaultData));
+                    const initialPayload = {
+                        parts: defaultData.parts,
+                        notes: defaultData.notes,
+                        logins: defaultData.logins
+                    };
                     await setDoc(userDocRef, {
                         ...initialPayload,
                         updatedAt: serverTimestamp()
                     });
-                    appData = normalizeWorkspaceData(initialPayload);
+                    appData = {
+                        ...normalizeWorkspaceData(initialPayload),
+                        processes: appData.processes
+                    };
                     checkLegacyLocalStorage();
                 } else {
-                    appData = normalizeWorkspaceData(initialSnap.data());
+                    const data = initialSnap.data();
+                    appData = {
+                        ...normalizeWorkspaceData(data),
+                        processes: appData.processes
+                    };
                 }
                 renderAll();
             } catch (e) {
@@ -1392,7 +1661,11 @@
                 if (!snapshot.exists()) return;
                 if (snapshot.metadata.hasPendingWrites) return;
                 isApplyingRemoteSnapshot = true;
-                appData = normalizeWorkspaceData(snapshot.data());
+                const currentProcs = appData.processes;
+                appData = {
+                    ...normalizeWorkspaceData(snapshot.data()),
+                    processes: currentProcs
+                };
                 renderAll();
                 setSyncIndicator('synced');
                 isApplyingRemoteSnapshot = false;
@@ -1408,7 +1681,10 @@
                 if (!rawLegacy) return;
                 const parsed = JSON.parse(rawLegacy);
                 if (parsed && (parsed.parts?.length || parsed.notes?.length || parsed.logins?.length || parsed.processes?.length)) {
-                    pendingLegacyData = normalizeWorkspaceData(parsed);
+                    pendingLegacyData = {
+                        ...normalizeWorkspaceData(parsed),
+                        processes: Array.isArray(parsed.processes) ? parsed.processes.map(normalizeProcessObject) : []
+                    };
                     const modal = document.getElementById('migrate-modal');
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
@@ -1424,10 +1700,17 @@
             document.getElementById('migrate-modal').classList.remove('flex');
         };
 
-        window.confirmLocalMigration = function() {
+        window.confirmLocalMigration = async function() {
             if (pendingLegacyData) {
-                appData = pendingLegacyData;
+                appData.parts = pendingLegacyData.parts;
+                appData.notes = pendingLegacyData.notes;
+                appData.logins = pendingLegacyData.logins;
                 saveData();
+                if (pendingLegacyData.processes?.length) {
+                    for (const proc of pendingLegacyData.processes) {
+                        await saveSharedProcessToCloud(proc, true);
+                    }
+                }
                 renderAll();
                 showToast('Dados locais enviados para a nuvem!');
             }
@@ -1440,6 +1723,8 @@
                 title: p.title || 'Guia sem título',
                 category: p.category || 'Processo Geral',
                 description: p.description || '',
+                order: typeof p.order === 'number' ? p.order : 0,
+                updatedBy: p.updatedBy || '',
                 steps: Array.isArray(p.steps) ? p.steps.map((s, i) => ({
                     title: s.title || `Etapa ${i + 1}`,
                     text: s.text || '',
@@ -1465,7 +1750,6 @@
                         parts: appData.parts,
                         notes: appData.notes,
                         logins: appData.logins,
-                        processes: appData.processes,
                         updatedAt: serverTimestamp()
                     });
                     setSyncIndicator('synced');
@@ -1515,6 +1799,9 @@
                     btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-[#19212E]');
                 }
             });
+
+            const banner = document.getElementById('quick-access-banner');
+            if (banner) banner.classList.toggle('hidden', tab !== 'all');
 
             closeMobileSidebar();
             renderAll();
@@ -1566,6 +1853,54 @@
             document.getElementById('count-all').textContent = pt + n + l + p;
         }
 
+        // --- Drag & Drop (SortableJS) nos Cards ---
+        function initSortableGrids() {
+            sortableInstances.forEach(inst => inst.destroy());
+            sortableInstances = [];
+
+            if (typeof Sortable === 'undefined' || searchQuery !== '') return;
+
+            const gridsConfig = [
+                { id: 'grid-parts', collection: 'parts' },
+                { id: 'grid-notes', collection: 'notes' },
+                { id: 'grid-logins', collection: 'logins' },
+                { id: 'grid-processes', collection: 'processes' }
+            ];
+
+            gridsConfig.forEach(({ id, collection }) => {
+                const el = document.getElementById(id);
+                if (!el || appData[collection].length < 2) return;
+
+                const instance = Sortable.create(el, {
+                    animation: 180,
+                    ghostClass: 'sortable-ghost',
+                    chosenClass: 'sortable-chosen',
+                    delay: 120,
+                    delayOnTouchOnly: true,
+                    filter: 'button, a, input, textarea',
+                    preventOnFilter: false,
+                    onEnd: async function(evt) {
+                        if (evt.oldIndex === evt.newIndex) return;
+                        const movedItem = appData[collection].splice(evt.oldIndex, 1)[0];
+                        appData[collection].splice(evt.newIndex, 0, movedItem);
+
+                        if (collection === 'processes') {
+                            for (let i = 0; i < appData.processes.length; i++) {
+                                appData.processes[i].order = i;
+                                await saveSharedProcessToCloud(appData.processes[i], true);
+                            }
+                            showToast('Ordem dos guias atualizada!');
+                        } else {
+                            saveData();
+                            showToast('Posição do card salva!');
+                        }
+                    }
+                });
+
+                sortableInstances.push(instance);
+            });
+        }
+
         // --- Rendering Engine ---
         function renderAll() {
             updateCounts();
@@ -1606,7 +1941,7 @@
                 (p.description && p.description.toLowerCase().includes(searchQuery)) ||
                 p.steps.some(s => 
                     (s.title && s.title.toLowerCase().includes(searchQuery)) ||
-                    (s.text && s.text.toLowerCase().includes(searchQuery)) ||
+                    (s.text && stripHtmlToPlainText(s.text).toLowerCase().includes(searchQuery)) ||
                     (s.tip && s.tip.toLowerCase().includes(searchQuery))
                 )
             );
@@ -1639,6 +1974,7 @@
             renderLogins(filteredLogins);
             renderProcesses(filteredProcesses);
 
+            initSortableGrids();
             lucide.createIcons();
         }
 
@@ -1654,13 +1990,16 @@
                 const extraCount = part.codes ? Math.max(0, part.codes.length - 1) : 0;
 
                 return `
-                <div onclick="openPartDetailModal('${part.id}')" class="group cursor-pointer bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 hover:border-[#1C69D4] dark:hover:border-[#1C69D4] rounded-2xl p-5 shadow-xs hover:shadow-lg hover:shadow-[#1C69D4]/10 transition-all flex flex-col justify-between gap-4">
+                <div data-id="${part.id}" onclick="openPartDetailModal('${part.id}')" class="group cursor-pointer bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 hover:border-[#1C69D4] dark:hover:border-[#1C69D4] rounded-2xl p-5 shadow-xs hover:shadow-lg hover:shadow-[#1C69D4]/10 transition-all flex flex-col justify-between gap-4">
                     <div class="space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#1C69D4]/15 text-[#1C69D4] dark:text-[#4D92F0]">
                                 ${part.codes.length} ${part.codes.length === 1 ? 'código' : 'códigos'}
                             </span>
-                            ${part.model ? `<span class="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate max-w-[150px]">${escapeHTML(part.model)}</span>` : ''}
+                            <div class="flex items-center gap-1.5">
+                                ${part.model ? `<span class="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate max-w-[140px]">${escapeHTML(part.model)}</span>` : ''}
+                                <i data-lucide="grip-vertical" title="Arraste para mover" class="w-4 h-4 text-slate-300 dark:text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab"></i>
+                            </div>
                         </div>
 
                         <h3 class="font-extrabold text-base text-slate-900 dark:text-white group-hover:text-[#1C69D4] dark:group-hover:text-[#4D92F0] transition-colors leading-snug">
@@ -2011,7 +2350,7 @@
             }
 
             grid.innerHTML = notes.map(note => `
-                <div class="group bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 hover:border-amber-500/50 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+                <div data-id="${note.id}" class="group cursor-grab active:cursor-grabbing bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 hover:border-amber-500/50 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${getTagColorClasses(note.color)}">
@@ -2032,8 +2371,9 @@
                         <h3 class="font-extrabold text-base text-slate-900 dark:text-white leading-snug">${escapeHTML(note.title)}</h3>
                         <p class="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">${escapeHTML(note.content)}</p>
                     </div>
-                    <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-400">
+                    <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-400 flex items-center justify-between">
                         <span>Atualizado em ${note.updatedAt || 'Hoje'}</span>
+                        <i data-lucide="grip-horizontal" class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600"></i>
                     </div>
                 </div>
             `).join('');
@@ -2093,7 +2433,7 @@
                 }).join('');
 
                 return `
-                <div class="group bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 hover:border-emerald-500/50 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+                <div data-id="${item.id}" class="group cursor-grab active:cursor-grabbing bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 hover:border-emerald-500/50 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4">
                     <div class="space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-2.5 min-w-0">
@@ -2145,12 +2485,16 @@
                 const progress = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
 
                 return `
-                <div onclick="openProcessViewer('${proc.id}')" class="group cursor-pointer bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 hover:border-[#1C69D4] dark:hover:border-[#1C69D4] rounded-2xl p-5 shadow-xs hover:shadow-lg hover:shadow-[#1C69D4]/10 transition-all flex flex-col justify-between space-y-4">
+                <div data-id="${proc.id}" onclick="openProcessViewer('${proc.id}')" class="group cursor-pointer bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 hover:border-[#1C69D4] dark:hover:border-[#1C69D4] rounded-2xl p-5 shadow-xs hover:shadow-lg hover:shadow-[#1C69D4]/10 transition-all flex flex-col justify-between space-y-4">
                     <div class="space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#1C69D4]/15 text-[#1C69D4] dark:text-[#4D92F0]">
                                     ${escapeHTML(proc.category || 'Processo')}
+                                </span>
+                                <span title="Sincronizado em tempo real com todos" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-500 flex items-center gap-1">
+                                    <i data-lucide="users" class="w-3 h-3"></i>
+                                    <span>Ao vivo</span>
                                 </span>
                                 ${videoCount > 0 ? `
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-500 flex items-center gap-1">
@@ -2237,6 +2581,12 @@
             const proc = appData.processes.find(p => p.id === viewingProcessId);
             if (!proc) return;
 
+            document.getElementById('viewer-proc-category').textContent = proc.category || 'Processo';
+            document.getElementById('viewer-proc-title').textContent = proc.title;
+            const descEl = document.getElementById('viewer-proc-desc');
+            descEl.textContent = proc.description || '';
+            descEl.classList.toggle('hidden', !proc.description);
+
             const total = proc.steps.length;
             const done = proc.steps.filter(s => s.done).length;
             const pct = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -2258,6 +2608,7 @@
                 const isLast = idx === total - 1;
                 const images = step.images || [];
                 const videoInfo = parseGoogleDriveVideoUrl(step.videoUrl);
+                const formattedHtml = sanitizeRichHTML(step.text || '');
 
                 const cardBorderClass = step.done
                     ? 'border-emerald-500/40 bg-white/80 dark:bg-[#11161F]/70'
@@ -2296,10 +2647,8 @@
                             </button>
                         </div>
 
-                        ${step.text ? `
-                        <div class="mt-3.5 sm:pl-12 text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
-                            ${escapeHTML(step.text)}
-                        </div>
+                        ${formattedHtml ? `
+                        <div class="rich-content mt-3.5 sm:pl-12 text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">${formattedHtml}</div>
                         ` : ''}
 
                         ${videoInfo ? `
@@ -2373,13 +2722,14 @@
                 const existing = appData.processes.find(p => p.id === processId);
                 if (!existing) return;
                 activeProcessDraft = JSON.parse(JSON.stringify(normalizeProcessObject(existing)));
-                titleHeader.textContent = 'Editar Guia Passo a Passo';
+                titleHeader.textContent = 'Editar Guia Compartilhado';
             } else {
                 activeProcessDraft = {
                     id: 'p_' + Date.now(),
                     title: '',
                     category: 'Peças & ETK',
                     description: '',
+                    order: 0,
                     steps: [
                         {
                             title: '',
@@ -2392,7 +2742,7 @@
                         }
                     ]
                 };
-                titleHeader.textContent = 'Novo Guia Passo a Passo';
+                titleHeader.textContent = 'Novo Guia Compartilhado';
             }
 
             document.getElementById('editor-proc-id').value = activeProcessDraft.id;
@@ -2422,17 +2772,37 @@
 
             activeProcessDraft.steps.forEach((step, idx) => {
                 const tEl = document.getElementById(`ed-step-title-${idx}`);
-                const txtEl = document.getElementById(`ed-step-text-${idx}`);
+                const richEl = document.getElementById(`ed-step-rich-${idx}`);
                 const tipEl = document.getElementById(`ed-step-tip-${idx}`);
                 const arrEl = document.getElementById(`ed-step-arrow-${idx}`);
                 const vidEl = document.getElementById(`ed-step-video-${idx}`);
                 if (tEl) step.title = tEl.value;
-                if (txtEl) step.text = txtEl.value;
+                if (richEl) step.text = sanitizeRichHTML(richEl.innerHTML);
                 if (tipEl) step.tip = tipEl.value;
                 if (arrEl) step.arrowLabel = arrEl.value;
                 if (vidEl) step.videoUrl = vidEl.value;
             });
         }
+
+        // --- Comandos do Editor Rich Text e Colagem Formatada ---
+        window.execRichCommand = function(idx, cmd) {
+            const editor = document.getElementById(`ed-step-rich-${idx}`);
+            if (!editor) return;
+            editor.focus();
+            document.execCommand(cmd, false, null);
+        };
+
+        window.handleRichPaste = function(event, idx) {
+            const clipboardData = event.clipboardData || window.clipboardData;
+            if (!clipboardData) return;
+
+            const htmlData = clipboardData.getData('text/html');
+            if (htmlData) {
+                event.preventDefault();
+                const cleaned = sanitizeRichHTML(htmlData);
+                document.execCommand('insertHTML', false, cleaned);
+            }
+        };
 
         function renderEditorSteps() {
             if (!activeProcessDraft) return;
@@ -2447,6 +2817,7 @@
                 const isLast = idx === steps.length - 1;
                 const images = step.images || [];
                 const hasVideo = Boolean(step.videoUrl && step.videoUrl.trim() !== '');
+                const initialRichHtml = sanitizeRichHTML(step.text || '');
 
                 return `
                 <div class="space-y-2">
@@ -2483,9 +2854,19 @@
                             <input type="text" id="ed-step-title-${idx}" value="${escapeAttr(step.title)}" placeholder="Ex: Abrir o sistema e inserir os 7 dígitos do chassi" class="w-full px-3 py-2 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
 
+                        <!-- Editor Rich Text que preserva formatação ao colar -->
                         <div>
-                            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Explicação</label>
-                            <textarea id="ed-step-text-${idx}" rows="3" placeholder="Descreva o que fazer nesta etapa..." class="w-full px-3 py-2 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none leading-relaxed">${escapeHTML(step.text)}</textarea>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                <label class="block text-[11px] font-bold uppercase text-slate-500">Explicação (Aceita texto formatado ao colar)</label>
+                                <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#19212E] p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                                    <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'bold')" title="Negrito (Ctrl+B)" class="px-2 py-0.5 rounded text-xs font-extrabold hover:bg-white dark:hover:bg-[#0A0D12] transition">B</button>
+                                    <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'italic')" title="Itálico (Ctrl+I)" class="px-2 py-0.5 rounded text-xs italic font-semibold hover:bg-white dark:hover:bg-[#0A0D12] transition">I</button>
+                                    <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'underline')" title="Sublinhado (Ctrl+U)" class="px-2 py-0.5 rounded text-xs underline font-semibold hover:bg-white dark:hover:bg-[#0A0D12] transition">U</button>
+                                    <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'insertUnorderedList')" title="Lista com marcadores" class="px-2 py-0.5 rounded text-xs hover:bg-white dark:hover:bg-[#0A0D12] transition">• Lista</button>
+                                    <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'removeFormat')" title="Limpar formatação" class="px-2 py-0.5 rounded text-[11px] text-slate-500 hover:text-rose-500 transition">Limpar</button>
+                                </div>
+                            </div>
+                            <div id="ed-step-rich-${idx}" contenteditable="true" onpaste="handleRichPaste(event, ${idx})" data-placeholder="Cole aqui o texto formatado (negrito, listas, links) ou digite a explicação..." class="rich-editor w-full min-h-[96px] max-h-72 overflow-y-auto px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-[#1C69D4] focus:outline-none leading-relaxed whitespace-pre-line">${initialRichHtml}</div>
                         </div>
 
                         <!-- Campo dedicado para Vídeo do Google Drive -->
@@ -2723,7 +3104,7 @@
             renderEditorSteps();
         };
 
-        window.saveProcessFromEditor = function() {
+        window.saveProcessFromEditor = async function() {
             syncEditorDraftFromDOM();
 
             if (!activeProcessDraft.title.trim()) {
@@ -2734,7 +3115,7 @@
 
             const validSteps = activeProcessDraft.steps.filter(s =>
                 s.title.trim() ||
-                s.text.trim() ||
+                stripHtmlToPlainText(s.text) ||
                 (s.videoUrl && s.videoUrl.trim()) ||
                 (s.images && s.images.length > 0)
             );
@@ -2743,14 +3124,16 @@
                 return;
             }
 
+            const existingIdx = appData.processes.findIndex(p => p.id === activeProcessDraft.id);
             const finalProc = {
                 id: activeProcessDraft.id,
                 title: activeProcessDraft.title.trim(),
                 category: activeProcessDraft.category.trim() || 'Processo Geral',
                 description: activeProcessDraft.description.trim(),
+                order: existingIdx !== -1 ? appData.processes[existingIdx].order : 0,
                 steps: validSteps.map((s, i) => ({
                     title: s.title.trim() || `Etapa ${i + 1}`,
-                    text: s.text.trim(),
+                    text: sanitizeRichHTML(s.text),
                     tip: s.tip.trim(),
                     arrowLabel: s.arrowLabel.trim(),
                     videoUrl: (s.videoUrl || '').trim(),
@@ -2759,17 +3142,8 @@
                 }))
             };
 
-            const existingIdx = appData.processes.findIndex(p => p.id === finalProc.id);
-            if (existingIdx !== -1) {
-                appData.processes[existingIdx] = finalProc;
-            } else {
-                appData.processes.unshift(finalProc);
-            }
-
-            saveData();
+            await saveSharedProcessToCloud(finalProc, false);
             closeProcessEditor();
-            renderAll();
-            showToast('Guia salvo!');
             openProcessViewer(finalProc.id);
         };
 
@@ -2806,7 +3180,7 @@
             const proc = appData.processes.find(p => p.id === processId);
             if (proc && proc.steps[stepIndex]) {
                 proc.steps[stepIndex].done = !proc.steps[stepIndex].done;
-                saveData();
+                setLocalStepProgress(processId, stepIndex, proc.steps[stepIndex].done);
                 renderAll();
                 if (viewingProcessId === processId) {
                     renderProcessViewerSteps();
@@ -2818,7 +3192,7 @@
             const proc = appData.processes.find(p => p.id === processId);
             if (proc) {
                 proc.steps.forEach(s => s.done = false);
-                saveData();
+                clearLocalStepProgress(processId);
                 renderAll();
                 if (viewingProcessId === processId) {
                     renderProcessViewerSteps();
@@ -3144,15 +3518,27 @@
         window.requestDelete = function(collectionName, id) {
             deleteTarget = { collectionName, id };
             const modal = document.getElementById('confirm-modal');
+            const descEl = document.getElementById('confirm-modal-desc');
+
+            if (collectionName === 'processes') {
+                descEl.textContent = 'Tem certeza que deseja excluir este guia? Ele será removido em tempo real para todos os usuários.';
+            } else {
+                descEl.textContent = 'Tem certeza que deseja excluir este item? Essa ação não pode ser desfeita.';
+            }
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            document.getElementById('confirm-delete-btn').onclick = () => {
+            document.getElementById('confirm-delete-btn').onclick = async () => {
                 if (deleteTarget) {
-                    appData[deleteTarget.collectionName] = appData[deleteTarget.collectionName].filter(item => item.id !== deleteTarget.id);
-                    saveData();
-                    renderAll();
-                    showToast('Item excluído.');
+                    if (deleteTarget.collectionName === 'processes') {
+                        await deleteSharedProcessFromCloud(deleteTarget.id);
+                    } else {
+                        appData[deleteTarget.collectionName] = appData[deleteTarget.collectionName].filter(item => item.id !== deleteTarget.id);
+                        saveData();
+                        renderAll();
+                        showToast('Item excluído.');
+                    }
                 }
                 closeConfirmModal();
             };
@@ -3186,15 +3572,20 @@
             if (!file) return;
 
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async (e) => {
                 try {
                     const imported = JSON.parse(e.target.result);
                     if (imported && Array.isArray(imported.notes) && Array.isArray(imported.logins) && Array.isArray(imported.processes)) {
                         if (!Array.isArray(imported.parts)) imported.parts = [];
-                        imported.logins = imported.logins.map(normalizeLoginObject);
-                        imported.processes = imported.processes.map(normalizeProcessObject);
-                        appData = imported;
+                        appData.parts = imported.parts;
+                        appData.notes = imported.notes;
+                        appData.logins = imported.logins.map(normalizeLoginObject);
                         saveData();
+
+                        for (const p of imported.processes) {
+                            await saveSharedProcessToCloud(normalizeProcessObject(p), true);
+                        }
+
                         renderAll();
                         showToast('Backup restaurado!');
                     } else {
