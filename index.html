@@ -313,6 +313,14 @@
                     </div>
                     <span id="count-processes" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-slate-100 dark:bg-[#19212E] text-slate-500 dark:text-slate-400 font-bold">0</span>
                 </button>
+
+                <button onclick="setTab('chat')" data-tab="chat" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="messages-square" class="w-4 h-4 text-sky-400"></i>
+                        <span>Chat Interno</span>
+                    </div>
+                    <span id="count-chat" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-slate-100 dark:bg-[#19212E] text-slate-500 dark:text-slate-400 font-bold">0</span>
+                </button>
             </nav>
         </div>
 
@@ -342,7 +350,7 @@
 
             <div class="pt-0.5 flex items-center justify-center">
                 <button type="button" onclick="triggerHiddenAppInstall()" title="Configuração do dispositivo" class="text-[10px] font-mono tracking-wider text-slate-400/40 dark:text-slate-600/50 hover:text-slate-400 dark:hover:text-slate-400 transition-colors select-none py-1 px-2">
-                    v3.1 • Portal BMW
+                    v3.2 • Portal BMW
                 </button>
             </div>
         </div>
@@ -351,11 +359,11 @@
     <!-- Main Content Area -->
     <main class="flex-1 flex flex-col min-w-0">
         <!-- Top Bar: Search & Quick Add -->
-        <div class="sticky top-0 z-20 bg-[#F4F6F9]/90 dark:bg-[#0A0D12]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-8 py-4">
+        <div id="top-action-bar" class="sticky top-0 z-20 bg-[#F4F6F9]/90 dark:bg-[#0A0D12]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-8 py-4">
             <div class="max-w-6xl mx-auto flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                 <div class="relative flex-1 max-w-lg">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="global-search" placeholder="Pesquisar Part Number, peça, chassi, login ou guia..." 
+                    <input type="text" id="global-search" placeholder="Pesquisar..." 
                         class="w-full pl-10 pr-9 py-2.5 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1C69D4]/40 focus:border-[#1C69D4] transition">
                     <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                         <i data-lucide="x-circle" class="w-4 h-4"></i>
@@ -384,17 +392,7 @@
         </div>
 
         <!-- Workspace Content -->
-        <div class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-10">
-
-            <!-- Dica visual de Acesso Rápido (Arrastar cards) -->
-            <div id="quick-access-banner" class="bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2.5 text-slate-600 dark:text-slate-300">
-                    <span class="p-1.5 rounded-lg bg-[#1C69D4]/15 text-[#1C69D4]">
-                        <i data-lucide="move" class="w-3.5 h-3.5"></i>
-                    </span>
-                    <span><strong>Acesso Rápido:</strong> Arraste qualquer card para cima, baixo ou para os lados para organizar conforme sua prioridade.</span>
-                </div>
-            </div>
+        <div id="workspace-container" class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-10">
 
             <!-- Section: Peças & Códigos BMW -->
             <section id="section-parts" class="space-y-4">
@@ -404,8 +402,7 @@
                             <i data-lucide="wrench" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Catálogo de Peças &amp; Part Numbers</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Clique para abrir ou arraste o card para reordenar</p>
+                            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Peças &amp; Part Numbers</h2>
                         </div>
                     </div>
                     <button onclick="openModal('part')" class="text-xs font-bold text-[#1C69D4] hover:text-[#4D92F0] transition">+ Nova peça</button>
@@ -421,8 +418,7 @@
                             <i data-lucide="sticky-note" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Anotações Técnicas &amp; Rotina</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Lembretes rápidos, backorders e observações operacionais</p>
+                            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Anotações</h2>
                         </div>
                     </div>
                     <button onclick="openModal('note')" class="text-xs font-bold text-amber-500 hover:underline">+ Nova nota</button>
@@ -438,8 +434,7 @@
                             <i data-lucide="key-round" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Cofre de Sistemas &amp; Logins</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Credenciais de NBS, ETK, ISTA e portais internos</p>
+                            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Logins &amp; Sistemas</h2>
                         </div>
                     </div>
                     <button onclick="openModal('login')" class="text-xs font-bold text-emerald-500 hover:underline">+ Novo login</button>
@@ -455,13 +450,73 @@
                             <i data-lucide="git-commit-vertical" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Procedimentos &amp; Guias Passo a Passo</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Guias privados da sua conta e guias públicos compartilhados</p>
+                            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Passo a Passo</h2>
                         </div>
                     </div>
                     <button onclick="openProcessEditor()" class="text-xs font-bold text-[#4D92F0] hover:underline">+ Novo guia</button>
                 </div>
                 <div id="grid-processes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- Section: Chat Interno da Equipe -->
+            <section id="section-chat" class="hidden">
+                <div class="bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 rounded-2xl shadow-xl overflow-hidden flex flex-col h-[calc(100vh-8.5rem)] min-h-[460px]">
+                    <div class="h-1 w-full m-stripe shrink-0"></div>
+
+                    <!-- Chat Header -->
+                    <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0 bg-slate-50/60 dark:bg-[#0A0D12]/60">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/25 flex items-center justify-center shrink-0">
+                                <i data-lucide="messages-square" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">Chat Interno • Equipe</h2>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Grupo exclusivo para usuários logados (mensagens e fotos)</p>
+                            </div>
+                        </div>
+                        <span id="chat-online-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shrink-0">
+                            Grupo Ativo
+                        </span>
+                    </div>
+
+                    <!-- Chat Messages Feed -->
+                    <div id="chat-messages-feed" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-[#F4F6F9]/50 dark:bg-[#0A0D12]/40">
+                        <div class="text-center text-xs text-slate-400 py-10">Carregando mensagens...</div>
+                    </div>
+
+                    <!-- Pending Photo Preview Bar -->
+                    <div id="chat-image-preview-bar" class="hidden px-4 py-2.5 bg-slate-100 dark:bg-[#19212E] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img id="chat-image-preview-thumb" src="" alt="Prévia da foto" class="w-12 h-12 rounded-lg object-cover border border-slate-300 dark:border-slate-700 shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 dark:text-white truncate">Foto pronta para envio</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Você pode adicionar uma legenda abaixo ou enviar direto</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="clearChatPendingImage()" title="Remover foto" class="p-1.5 rounded-lg text-slate-400 hover:text-[#E22718] hover:bg-rose-500/10 transition shrink-0">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Chat Input Box -->
+                    <form onsubmit="sendChatMessage(event)" class="p-3 sm:p-4 bg-white dark:bg-[#11161F] border-t border-slate-200 dark:border-slate-800 flex items-end gap-2 shrink-0">
+                        <label title="Anexar foto" class="p-2.5 rounded-xl bg-slate-100 dark:bg-[#19212E] hover:bg-slate-200 dark:hover:bg-[#222D3E] text-slate-600 dark:text-slate-300 hover:text-[#1C69D4] cursor-pointer transition shrink-0">
+                            <i data-lucide="image-plus" class="w-5 h-5"></i>
+                            <input type="file" id="chat-photo-input" accept="image/*" class="hidden" onchange="handleChatPhotoSelect(event)">
+                        </label>
+
+                        <textarea id="chat-message-input" rows="1" placeholder="Escreva uma mensagem ou cole um print (Ctrl+V)..."
+                            onkeydown="handleChatInputKeydown(event)"
+                            onpaste="handleChatInputPaste(event)"
+                            oninput="autoResizeChatInput(this)"
+                            class="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1C69D4]/40 focus:border-[#1C69D4] resize-none max-h-32 leading-relaxed"></textarea>
+
+                        <button type="submit" id="chat-send-btn" class="px-4 py-2.5 bg-[#1C69D4] hover:bg-[#0653B6] text-white rounded-xl font-bold text-sm flex items-center gap-1.5 shadow-md shadow-[#1C69D4]/20 transition shrink-0">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Enviar</span>
+                        </button>
+                    </form>
+                </div>
             </section>
 
             <!-- Empty Search State -->
@@ -470,7 +525,6 @@
                     <i data-lucide="search-x" class="w-7 h-7"></i>
                 </div>
                 <h3 class="text-base font-bold">Nenhum registro encontrado</h3>
-                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">Não encontramos nenhuma peça, código ou guia correspondente à sua pesquisa.</p>
                 <button onclick="clearSearch()" class="px-4 py-2 bg-[#1C69D4] text-white rounded-xl text-sm font-semibold hover:bg-[#0653B6] transition">Limpar pesquisa</button>
             </div>
 
@@ -548,7 +602,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Modelo / Chassi</label>
-                            <input type="text" id="detail-part-model" placeholder="Ex: G20, F30, U11" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="detail-part-model" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                     </div>
 
@@ -568,8 +622,8 @@
                                 <span>Adicionar novo item / Part Number</span>
                             </p>
                             <div class="flex flex-col sm:flex-row gap-2">
-                                <input type="text" id="new-code-label" placeholder="Nome da peça (Ex: Parafuso 2x)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCodeToOpenPart();}" class="flex-1 px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
-                                <input type="text" id="new-code-number" placeholder="Código (Ex: 12 41 7 589 721)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCodeToOpenPart();}" class="sm:w-48 px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                                <input type="text" id="new-code-label" placeholder="Nome da peça" onkeydown="if(event.key==='Enter'){event.preventDefault();addCodeToOpenPart();}" class="flex-1 px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                                <input type="text" id="new-code-number" placeholder="Código" onkeydown="if(event.key==='Enter'){event.preventDefault();addCodeToOpenPart();}" class="sm:w-48 px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                                 <button type="button" onclick="addCodeToOpenPart()" class="px-4 py-2 bg-[#1C69D4] hover:bg-[#0653B6] text-white rounded-xl text-xs font-bold shrink-0 transition flex items-center justify-center gap-1">
                                     <i data-lucide="plus" class="w-4 h-4"></i>
                                     <span>Adicionar</span>
@@ -579,15 +633,14 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Observações Técnicas (Opcional)</label>
-                        <textarea id="detail-part-notes" rows="3" placeholder="Detalhes de aplicação, torque, lado ou recomendações..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none leading-relaxed"></textarea>
+                        <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Observações (Opcional)</label>
+                        <textarea id="detail-part-notes" rows="3" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none leading-relaxed"></textarea>
                     </div>
                 </div>
             </div>
 
             <div class="px-6 py-4 bg-slate-50 dark:bg-[#0A0D12] border-t border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-                <div id="part-view-footer" class="w-full flex items-center justify-between">
-                    <span class="text-xs text-slate-400">Clique em "Editar" acima para alterar</span>
+                <div id="part-view-footer" class="w-full flex items-center justify-end">
                     <button type="button" onclick="closePartDetailModal()" class="px-5 py-2 rounded-xl text-sm font-bold bg-slate-900 dark:bg-[#19212E] hover:bg-slate-800 dark:hover:bg-[#222D3E] text-white transition">
                         Fechar
                     </button>
@@ -636,7 +689,7 @@
 
             <div class="px-5 sm:px-7 py-3 bg-white/80 dark:bg-[#11161F]/80 border-b border-slate-200 dark:border-slate-800 shrink-0">
                 <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-                    <span class="text-slate-600 dark:text-slate-300">Seu Progresso de Leitura</span>
+                    <span class="text-slate-600 dark:text-slate-300">Progresso de Leitura</span>
                     <span id="viewer-progress-label" class="text-[#1C69D4]">0%</span>
                 </div>
                 <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -681,18 +734,18 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Título do Passo a Passo *</label>
-                            <input type="text" id="editor-proc-title" placeholder="Ex: Consulta de Peças no ETK pelo Chassi" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="editor-proc-title" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Categoria</label>
-                            <input type="text" id="editor-proc-category" placeholder="Ex: Peças & ETK" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="editor-proc-category" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Objetivo / Resumo (Opcional)</label>
-                            <input type="text" id="editor-proc-desc" placeholder="Explique rapidamente quando usar este guia..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="editor-proc-desc" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
 
                         <!-- Opção de Visibilidade: Privado ou Público -->
@@ -715,8 +768,7 @@
                 <div class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h4 class="text-sm font-extrabold text-slate-800 dark:text-white">Etapas, Vídeos &amp; Conexões</h4>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Cole textos com formatação (negrito, listas), anexe vídeos do Drive e prints.</p>
+                            <h4 class="text-sm font-extrabold text-slate-800 dark:text-white">Etapas, Vídeos &amp; Imagens</h4>
                         </div>
                         <button type="button" onclick="addEditorStep()" class="px-3.5 py-2 bg-[#1C69D4] hover:bg-[#0653B6] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
                             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -894,8 +946,12 @@
             doc,
             getDoc,
             setDoc,
+            addDoc,
             deleteDoc,
             collection,
+            query,
+            orderBy,
+            limit,
             onSnapshot,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
@@ -1091,157 +1147,20 @@
             return null;
         }
 
-        function makeDiagramDataUri(svgContent) {
-            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgContent.trim());
-        }
-
-        const demoSvgEtkVin = makeDiagramDataUri(`
-            <svg xmlns="http://www.w3.org/2000/svg" width="760" height="260" viewBox="0 0 760 260">
-                <rect width="760" height="260" rx="14" fill="#0A0D12"/>
-                <rect x="20" y="20" width="720" height="36" rx="8" fill="#11161F"/>
-                <circle cx="40" cy="38" r="6" fill="#E22718"/><circle cx="60" cy="38" r="6" fill="#f59e0b"/><circle cx="80" cy="38" r="6" fill="#10b981"/>
-                <text x="105" y="43" fill="#94a3b8" font-family="sans-serif" font-size="13" font-weight="bold">ETK BMW • Identificação de Veículo (VIN)</text>
-                <rect x="40" y="80" width="420" height="64" rx="10" fill="#11161F" stroke="#1C69D4" stroke-width="2"/>
-                <text x="56" y="102" fill="#4D92F0" font-family="sans-serif" font-size="11" font-weight="bold">CHASSI COMPLETO (17 DÍGITOS)</text>
-                <text x="56" y="128" fill="#64748b" font-family="monospace" font-size="20" font-weight="bold">WBA5R11090</text>
-                <rect x="180" y="107" width="108" height="28" rx="6" fill="#1C69D4" fill-opacity="0.35" stroke="#4D92F0" stroke-width="1.5"/>
-                <text x="188" y="127" fill="#ffffff" font-family="monospace" font-size="20" font-weight="bold">FH48291</text>
-                <path d="M 295 121 L 495 121" stroke="#4D92F0" stroke-width="2.5" stroke-dasharray="6 4"/>
-                <polygon points="495,115 508,121 495,127" fill="#4D92F0"/>
-                <rect x="515" y="76" width="205" height="96" rx="10" fill="#0B2244" stroke="#1C69D4" stroke-width="2"/>
-                <text x="532" y="102" fill="#93C5FD" font-family="sans-serif" font-size="11" font-weight="bold">DIGITE APENAS:</text>
-                <text x="532" y="132" fill="#ffffff" font-family="monospace" font-size="24" font-weight="bold">FH48291</text>
-                <text x="532" y="155" fill="#bae6fd" font-family="sans-serif" font-size="12">Últimos 7 caracteres</text>
-                <rect x="40" y="185" width="680" height="48" rx="8" fill="#11161F"/>
-                <text x="58" y="214" fill="#e2e8f0" font-family="sans-serif" font-size="13">✔ Garante filtro automático por motor, câmbio, ano e pacotes (ex: M Sport).</text>
-            </svg>
-        `);
-
-        const demoSvgEtkGroup = makeDiagramDataUri(`
-            <svg xmlns="http://www.w3.org/2000/svg" width="760" height="240" viewBox="0 0 760 240">
-                <rect width="760" height="240" rx="14" fill="#0A0D12"/>
-                <rect x="30" y="30" width="210" height="180" rx="10" fill="#11161F" stroke="#1C69D4" stroke-width="2"/>
-                <text x="48" y="58" fill="#4D92F0" font-family="sans-serif" font-size="12" font-weight="bold">1. GRUPO PRINCIPAL</text>
-                <text x="48" y="88" fill="#f8fafc" font-family="sans-serif" font-size="13">• 11 - Motor</text>
-                <text x="48" y="114" fill="#f8fafc" font-family="sans-serif" font-size="13">• 31 - Eixo Dianteiro</text>
-                <rect x="42" y="124" width="184" height="28" rx="6" fill="#1C69D4"/>
-                <text x="48" y="143" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="bold">• 34 - Freios (Exemplo)</text>
-                <text x="48" y="172" fill="#94a3b8" font-family="sans-serif" font-size="13">• 61 - Elétrica Geral</text>
-                <path d="M 245 138 L 285 138" stroke="#4D92F0" stroke-width="2.5"/>
-                <polygon points="285,132 297,138 285,144" fill="#4D92F0"/>
-                <rect x="302" y="30" width="210" height="180" rx="10" fill="#11161F" stroke="#38bdf8" stroke-width="2"/>
-                <text x="320" y="58" fill="#38bdf8" font-family="sans-serif" font-size="12" font-weight="bold">2. DIAGRAMA ILUSTRADO</text>
-                <circle cx="407" cy="118" r="36" fill="none" stroke="#94a3b8" stroke-width="4"/>
-                <circle cx="407" cy="118" r="14" fill="#334155"/>
-                <rect x="432" y="84" width="38" height="22" rx="4" fill="#1C69D4"/>
-                <text x="438" y="99" fill="#fff" font-family="sans-serif" font-size="11" font-weight="bold">Item 01</text>
-                <text x="320" y="185" fill="#cbd5e1" font-family="sans-serif" font-size="12">Clique no número no desenho</text>
-                <path d="M 517 138 L 557 138" stroke="#10b981" stroke-width="2.5"/>
-                <polygon points="557,132 569,138 557,144" fill="#10b981"/>
-                <rect x="574" y="30" width="156" height="180" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
-                <text x="590" y="58" fill="#6ee7b7" font-family="sans-serif" font-size="12" font-weight="bold">3. PART NUMBER</text>
-                <text x="590" y="98" fill="#ffffff" font-family="monospace" font-size="15" font-weight="bold">34 10 6 889 266</text>
-                <text x="590" y="130" fill="#a7f3d0" font-family="sans-serif" font-size="12">Verifique coluna:</text>
-                <text x="590" y="150" fill="#fde047" font-family="sans-serif" font-size="12" font-weight="bold">"Até / A partir de"</text>
-                <text x="590" y="170" fill="#fde047" font-family="sans-serif" font-size="12" font-weight="bold">e Código S337A</text>
-            </svg>
-        `);
-
-        const defaultData = {
-            parts: [
-                {
-                    id: 'pt1',
-                    name: 'Motor de Arranque (Conjunto Completo)',
-                    model: 'B48 / N20 • G20 / F30',
-                    codes: [
-                        { code: '12 41 8 671 505', label: 'Motor de Arranque (Principal)' },
-                        { code: '12 41 7 589 721', label: 'Parafuso de Fixação (2x)' },
-                        { code: '11 11 7 548 192', label: 'Bucha Guia' },
-                        { code: '12 42 7 573 418', label: 'Porca Terminal B+' }
-                    ],
-                    notes: 'Requisitar sempre os 4 códigos juntos. Os parafusos de alumínio são de uso único (torque + ângulo) e não podem ser reaproveitados.'
-                },
-                {
-                    id: 'pt2',
-                    name: 'Óleos de Motor & Fluidos Originais BMW',
-                    model: 'Linha Geral • Gasolina / Diesel',
-                    codes: [
-                        { code: '83 21 5 B58 295', label: 'Óleo TwinPower Turbo 0W-20 LL-17 FE+ (1L)' },
-                        { code: '83 21 2 365 934', label: 'Óleo Motor Gasolina 0W-30' },
-                        { code: '83 21 2 365 933', label: 'Óleo Motor Diesel 5W-30' },
-                        { code: '83 21 2 405 945', label: 'Óleo Tambor a Granel' },
-                        { code: '83 19 5 A42 DF3', label: 'Arrefecimento Verde Life 18 LC-18 HT-12' },
-                        { code: 'B3 13 0 139 896', label: 'Fluido de Freio Atual' }
-                    ],
-                    notes: 'Conferir sempre pelo chassi (VIN) no ETK a norma exata (LL-17 FE+, LL-04 ou LL-12 FE) antes de separar.'
-                }
-            ],
-            notes: [
-                {
-                    id: 'n1',
-                    title: 'Rotina Semanal de Estoque & Garantia',
-                    content: '• Revisar giro de peças e pendências de pedidos em backorder.\n• Conferir requisições de parafusos de uso único nas OS de motor.\n• Enviar relatório de garantia até sexta-feira às 16h.',
-                    tag: 'Operação',
-                    color: 'blue',
-                    updatedAt: new Date().toLocaleDateString('pt-BR')
-                }
-            ],
-            logins: [
-                {
-                    id: 'l1',
-                    service: 'NBS',
-                    url: '',
-                    credentials: [
-                        { label: 'Acesso 1', username: 'operador.nbs1', password: 'SenhaNBS1@2026' },
-                        { label: 'Acesso 2', username: 'operador.nbs2', password: 'SenhaNBS2@2026' }
-                    ],
-                    notes: 'Dois acessos para entrar no sistema NBS.'
-                },
-                {
-                    id: 'l2',
-                    service: 'ETK / Catálogo de Peças BMW',
-                    url: 'https://parts.bmwgroup.com',
-                    credentials: [
-                        { label: 'Padrão', username: 'operador.pecas@concessionaria.com.br', password: 'ExemploSenha@2026' }
-                    ],
-                    notes: 'Usar os últimos 7 dígitos do chassi (VIN) para consulta exata.'
-                }
-            ],
-            processes: [
-                {
-                    id: 'p1',
-                    title: 'Consulta de Peças e Códigos no ETK pelo Chassi',
-                    category: 'Peças & ETK',
-                    description: 'Guia visual passo a passo para localizar o Part Number exato sem erro de aplicação.',
-                    visibility: 'private',
-                    order: 0,
-                    steps: [
-                        {
-                            title: 'Identificar os 7 últimos dígitos do Chassi (VIN)',
-                            text: 'Pegue a numeração do chassi na <strong>Ordem de Serviço</strong> ou no para-brisa do veículo e separe apenas os <strong>7 últimos caracteres</strong> (ex: <code>FH48291</code>). Insira no campo VIN do ETK e clique em Pesquisar.',
-                            tip: 'Nunca pesquise apenas pelo ano/modelo genérico, pois freios M Sport e sensores mudam conforme o pacote de fábrica.',
-                            arrowLabel: 'Com o carro carregado no ETK, avançar para os grupos',
-                            videoUrl: '',
-                            images: [demoSvgEtkVin],
-                            done: false
-                        },
-                        {
-                            title: 'Navegar até o Grupo Principal e Subgrupo',
-                            text: 'Abra a árvore de grupos (ex: <strong>Grupo 11</strong> para Motor, <strong>Grupo 34</strong> para Freios) e clique na ilustração correspondente à peça solicitada pelo mecânico ou consultor.',
-                            tip: 'Confira as observações de opção (ex: S337A = Pacote M Sport) e datas de fabricação antes de copiar o código.',
-                            arrowLabel: 'Copiar o código de 11 dígitos e ir para o estoque',
-                            videoUrl: '',
-                            images: [demoSvgEtkGroup],
-                            done: false
-                        }
-                    ]
-                }
-            ]
+        // Dados iniciais vazios para novas contas (nenhum dado falso pré-preenchido)
+        const emptyInitialData = {
+            parts: [],
+            notes: [],
+            logins: [],
+            processes: []
         };
 
-        let appData = JSON.parse(JSON.stringify(defaultData));
-        let privateProcesses = []; // Guias privados salvos na conta do usuário
-        let publicProcesses = [];  // Guias públicos na coleção shared_processes
+        let appData = JSON.parse(JSON.stringify(emptyInitialData));
+        let privateProcesses = [];
+        let publicProcesses = [];
+        let chatMessages = [];
+        let chatPendingImage = null;
+
         let currentTab = 'all';
         let searchQuery = '';
         let visiblePasswords = new Set();
@@ -1259,6 +1178,7 @@
         let currentUser = null;
         let unsubscribeFirestore = null;
         let unsubscribeSharedProcesses = null;
+        let unsubscribeChat = null;
         let saveDebounceTimer = null;
         let isApplyingRemoteSnapshot = false;
         let pendingLegacyData = null;
@@ -1308,7 +1228,6 @@
             const progressMap = getLocalStepProgressMap();
             const mergedMap = new Map();
 
-            // Primeiro os guias privados da própria conta
             privateProcesses.forEach((p, idx) => {
                 const norm = normalizeProcessObject({
                     ...p,
@@ -1319,7 +1238,6 @@
                 mergedMap.set(norm.id, norm);
             });
 
-            // Depois os guias públicos (sobrescreve se o ID estiver público)
             publicProcesses.forEach((p, idx) => {
                 const norm = normalizeProcessObject({
                     ...p,
@@ -1364,11 +1282,13 @@
                     updateUserProfileUI(user);
                     await connectUserFirestore(user.uid);
                     connectSharedProcessesFirestore();
+                    connectTeamChatFirestore();
                     document.getElementById('auth-screen').classList.add('hidden');
                 } else {
                     currentUser = null;
                     privateProcesses = [];
                     publicProcesses = [];
+                    chatMessages = [];
                     if (unsubscribeFirestore) {
                         unsubscribeFirestore();
                         unsubscribeFirestore = null;
@@ -1376,6 +1296,10 @@
                     if (unsubscribeSharedProcesses) {
                         unsubscribeSharedProcesses();
                         unsubscribeSharedProcesses = null;
+                    }
+                    if (unsubscribeChat) {
+                        unsubscribeChat();
+                        unsubscribeChat = null;
                     }
                     document.getElementById('auth-loading').classList.add('hidden');
                     document.getElementById('auth-actions').classList.remove('hidden');
@@ -1516,8 +1440,20 @@
             }
         };
 
+        function getCurrentUserDisplayName() {
+            if (!currentUser) return 'Usuário';
+            return currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Usuário');
+        }
+
+        function getCurrentUserAvatarUrl() {
+            if (currentUser?.photoURL) return currentUser.photoURL;
+            const name = getCurrentUserDisplayName();
+            const initial = encodeURIComponent(name.charAt(0).toUpperCase() || 'U');
+            return `https://placehold.co/64x64/1C69D4/ffffff?text=${initial}`;
+        }
+
         function updateUserProfileUI(user) {
-            const fallbackName = user.email ? user.email.split('@')[0] : 'Lucas BMW';
+            const fallbackName = user.email ? user.email.split('@')[0] : 'Usuário';
             const displayName = user.displayName || fallbackName;
             document.getElementById('user-name').textContent = displayName;
 
@@ -1525,7 +1461,7 @@
             if (user.photoURL) {
                 avatarEl.src = user.photoURL;
             } else {
-                const initial = encodeURIComponent(displayName.charAt(0).toUpperCase() || 'L');
+                const initial = encodeURIComponent(displayName.charAt(0).toUpperCase() || 'U');
                 avatarEl.src = `https://placehold.co/64x64/1C69D4/ffffff?text=${initial}`;
             }
         }
@@ -1572,6 +1508,228 @@
             }
         }
 
+        // --- Chat Interno da Equipe (team_chat) ---
+        function connectTeamChatFirestore() {
+            if (!db) return;
+            const chatColRef = collection(db, 'team_chat');
+            const chatQuery = query(chatColRef, orderBy('createdAtMs', 'asc'), limit(120));
+
+            if (unsubscribeChat) unsubscribeChat();
+            unsubscribeChat = onSnapshot(chatQuery, (snapshot) => {
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    list.push({
+                        id: docSnap.id,
+                        ...docSnap.data()
+                    });
+                });
+                chatMessages = list;
+                updateCounts();
+                renderChatMessages();
+            }, (err) => {
+                console.warn('Erro ao carregar chat interno:', err);
+                const feed = document.getElementById('chat-messages-feed');
+                if (feed) {
+                    feed.innerHTML = `<div class="p-6 text-center text-xs text-rose-400">Não foi possível carregar o chat. Verifique as permissões da coleção <code class="font-mono">team_chat</code> no Firestore.</div>`;
+                }
+            });
+        }
+
+        function formatChatTimestamp(ms) {
+            if (!ms) return '';
+            const d = new Date(ms);
+            const now = new Date();
+            const isToday = d.toDateString() === now.toDateString();
+            const timeStr = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            if (isToday) return timeStr;
+            const dateStr = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+            return `${dateStr} • ${timeStr}`;
+        }
+
+        function renderChatMessages() {
+            const feed = document.getElementById('chat-messages-feed');
+            if (!feed) return;
+
+            if (chatMessages.length === 0) {
+                feed.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-400 flex items-center justify-center">
+                            <i data-lucide="message-circle" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Nenhuma mensagem ainda</p>
+                        <p class="text-xs text-slate-400 max-w-xs">Envie a primeira mensagem ou foto para conversar com os outros usuários do portal.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const wasAtBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120;
+
+            feed.innerHTML = chatMessages.map((msg) => {
+                const isMine = currentUser && msg.senderUid === currentUser.uid;
+                const senderName = msg.senderName || 'Usuário';
+                const senderAvatar = msg.senderAvatar || `https://placehold.co/64x64/1C69D4/ffffff?text=${encodeURIComponent(senderName.charAt(0).toUpperCase())}`;
+                const timeLabel = formatChatTimestamp(msg.createdAtMs);
+
+                if (isMine) {
+                    return `
+                    <div class="flex items-end justify-end gap-2.5 group">
+                        <div class="max-w-[82%] sm:max-w-[70%] flex flex-col items-end space-y-1">
+                            <div class="flex items-center gap-2 px-1">
+                                <button type="button" onclick="deleteChatMessage('${msg.id}')" title="Apagar mensagem" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-[#E22718] transition">
+                                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                </button>
+                                <span class="text-[10px] text-slate-400">${escapeHTML(timeLabel)}</span>
+                                <span class="text-[11px] font-bold text-[#4D92F0]">Você</span>
+                            </div>
+                            <div class="bg-[#1C69D4] text-white rounded-2xl rounded-br-sm px-4 py-2.5 shadow-sm space-y-2">
+                                ${msg.image ? `
+                                <div onclick="openLightbox('${escapeAttr(msg.image)}', 'Enviado por ${escapeAttr(senderName)}')" class="rounded-xl overflow-hidden border border-white/15 cursor-zoom-in bg-black/30">
+                                    <img src="${escapeAttr(msg.image)}" alt="Foto enviada" class="max-h-64 w-auto object-contain mx-auto">
+                                </div>
+                                ` : ''}
+                                ${msg.text ? `<p class="text-sm whitespace-pre-line break-words leading-relaxed">${escapeHTML(msg.text)}</p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                }
+
+                return `
+                <div class="flex items-start gap-2.5">
+                    <img src="${escapeAttr(senderAvatar)}" alt="${escapeAttr(senderName)}" class="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0 mt-5">
+                    <div class="max-w-[82%] sm:max-w-[70%] flex flex-col items-start space-y-1">
+                        <div class="flex items-center gap-2 px-1">
+                            <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${escapeHTML(senderName)}</span>
+                            <span class="text-[10px] text-slate-400">${escapeHTML(timeLabel)}</span>
+                        </div>
+                        <div class="bg-white dark:bg-[#19212E] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700/80 rounded-2xl rounded-tl-sm px-4 py-2.5 shadow-xs space-y-2">
+                            ${msg.image ? `
+                            <div onclick="openLightbox('${escapeAttr(msg.image)}', 'Enviado por ${escapeAttr(senderName)}')" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 cursor-zoom-in bg-black/20">
+                                <img src="${escapeAttr(msg.image)}" alt="Foto enviada" class="max-h-64 w-auto object-contain mx-auto">
+                            </div>
+                            ` : ''}
+                            ${msg.text ? `<p class="text-sm whitespace-pre-line break-words leading-relaxed">${escapeHTML(msg.text)}</p>` : ''}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+
+            if (wasAtBottom || currentTab === 'chat') {
+                feed.scrollTop = feed.scrollHeight;
+            }
+        }
+
+        window.autoResizeChatInput = function(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+        };
+
+        window.handleChatInputKeydown = function(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendChatMessage(event);
+            }
+        };
+
+        window.handleChatPhotoSelect = async function(event) {
+            const file = event.target.files?.[0];
+            if (!file || !file.type.startsWith('image/')) return;
+            try {
+                const compressed = await compressImageFile(file, 820, 0.72);
+                setChatPendingImage(compressed);
+            } catch {
+                showToast('Erro ao processar foto.', 'error');
+            }
+            event.target.value = '';
+        };
+
+        window.handleChatInputPaste = async function(event) {
+            const items = Array.from(event.clipboardData?.items || []);
+            const imageItem = items.find(item => item.type.startsWith('image/'));
+            if (!imageItem) return;
+
+            event.preventDefault();
+            const file = imageItem.getAsFile();
+            if (!file) return;
+            try {
+                const compressed = await compressImageFile(file, 820, 0.72);
+                setChatPendingImage(compressed);
+                showToast('Foto colada! Clique em Enviar.');
+            } catch {
+                showToast('Erro ao colar foto.', 'error');
+            }
+        };
+
+        function setChatPendingImage(dataUrl) {
+            chatPendingImage = dataUrl;
+            const bar = document.getElementById('chat-image-preview-bar');
+            const thumb = document.getElementById('chat-image-preview-thumb');
+            if (thumb) thumb.src = dataUrl;
+            if (bar) bar.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        window.clearChatPendingImage = function() {
+            chatPendingImage = null;
+            const bar = document.getElementById('chat-image-preview-bar');
+            const thumb = document.getElementById('chat-image-preview-thumb');
+            if (thumb) thumb.src = '';
+            if (bar) bar.classList.add('hidden');
+        };
+
+        window.sendChatMessage = async function(event) {
+            if (event) event.preventDefault();
+            if (!db || !currentUser) return;
+
+            const input = document.getElementById('chat-message-input');
+            const sendBtn = document.getElementById('chat-send-btn');
+            const text = input.value.trim();
+            const image = chatPendingImage;
+
+            if (!text && !image) return;
+
+            sendBtn.disabled = true;
+            try {
+                await addDoc(collection(db, 'team_chat'), {
+                    text,
+                    image: image || '',
+                    senderUid: currentUser.uid,
+                    senderName: getCurrentUserDisplayName(),
+                    senderAvatar: getCurrentUserAvatarUrl(),
+                    createdAtMs: Date.now(),
+                    createdAt: serverTimestamp()
+                });
+
+                input.value = '';
+                input.style.height = 'auto';
+                clearChatPendingImage();
+
+                const feed = document.getElementById('chat-messages-feed');
+                if (feed) feed.scrollTop = feed.scrollHeight;
+            } catch (err) {
+                console.error('Erro ao enviar mensagem:', err);
+                showToast('Erro ao enviar mensagem. Verifique permissões no Firebase.', 'error');
+            } finally {
+                sendBtn.disabled = false;
+                input.focus();
+            }
+        };
+
+        window.deleteChatMessage = async function(msgId) {
+            if (!db || !msgId) return;
+            try {
+                await deleteDoc(doc(db, 'team_chat', msgId));
+                showToast('Mensagem apagada.');
+            } catch (err) {
+                showToast('Erro ao apagar mensagem.', 'error');
+            }
+        };
+
         // --- Sincronização de Guias Públicos (shared_processes) ---
         function connectSharedProcessesFirestore() {
             if (!db) return;
@@ -1606,7 +1764,7 @@
             setSyncIndicator('saving');
             try {
                 const docRef = doc(db, 'shared_processes', procObj.id);
-                const authorName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Lucas BMW');
+                const authorName = getCurrentUserDisplayName();
                 const payload = {
                     id: procObj.id,
                     title: procObj.title,
@@ -1644,28 +1802,25 @@
             }
         }
 
-        // --- Dados Pessoais do Usuário (inclui seus guias antigos e privados!) ---
+        // --- Dados Pessoais do Usuário ---
         async function connectUserFirestore(uid) {
             const userDocRef = doc(db, 'users', uid, 'workspace', 'data');
 
             try {
                 const initialSnap = await getDoc(userDocRef);
                 if (!initialSnap.exists()) {
-                    privateProcesses = defaultData.processes.map(p => normalizeProcessObject({
-                        ...p,
-                        visibility: 'private',
-                        ownerUid: uid
-                    }));
-                    appData.parts = defaultData.parts;
-                    appData.notes = defaultData.notes;
-                    appData.logins = defaultData.logins;
+                    // Conta nova começa 100% limpa sem dados pré-escritos
+                    privateProcesses = [];
+                    appData.parts = [];
+                    appData.notes = [];
+                    appData.logins = [];
                     rebuildMergedProcesses();
 
                     await setDoc(userDocRef, {
-                        parts: appData.parts,
-                        notes: appData.notes,
-                        logins: appData.logins,
-                        processes: privateProcesses,
+                        parts: [],
+                        notes: [],
+                        logins: [],
+                        processes: [],
                         updatedAt: serverTimestamp()
                     });
                     checkLegacyLocalStorage();
@@ -1674,7 +1829,6 @@
                     appData.parts = Array.isArray(data.parts) ? data.parts : [];
                     appData.notes = Array.isArray(data.notes) ? data.notes : [];
                     appData.logins = Array.isArray(data.logins) ? data.logins.map(normalizeLoginObject) : [];
-                    // Recupera todos os seus guias anteriores salvos no seu documento!
                     privateProcesses = Array.isArray(data.processes)
                         ? data.processes.map(p => normalizeProcessObject({
                             ...p,
@@ -1765,7 +1919,7 @@
             return {
                 id: p.id || 'p_' + Date.now() + Math.random().toString(36).slice(2, 6),
                 title: p.title || 'Guia sem título',
-                category: p.category || 'Processo Geral',
+                category: p.category || 'Geral',
                 description: p.description || '',
                 visibility: p.visibility === 'public' ? 'public' : 'private',
                 ownerUid: p.ownerUid || (currentUser?.uid || ''),
@@ -1847,11 +2001,27 @@
                 }
             });
 
-            const banner = document.getElementById('quick-access-banner');
-            if (banner) banner.classList.toggle('hidden', tab !== 'all');
+            const topBar = document.getElementById('top-action-bar');
+            const workspace = document.getElementById('workspace-container');
+            if (topBar) topBar.classList.toggle('hidden', tab === 'chat');
+            if (workspace) {
+                if (tab === 'chat') {
+                    workspace.classList.remove('py-4', 'sm:py-8', 'space-y-10');
+                    workspace.classList.add('py-4');
+                } else {
+                    workspace.classList.add('py-4', 'sm:py-8', 'space-y-10');
+                }
+            }
 
             closeMobileSidebar();
             renderAll();
+
+            if (tab === 'chat') {
+                setTimeout(() => {
+                    const feed = document.getElementById('chat-messages-feed');
+                    if (feed) feed.scrollTop = feed.scrollHeight;
+                }, 50);
+            }
         };
 
         function setupEventListeners() {
@@ -1893,11 +2063,14 @@
             const n = appData.notes.length;
             const l = appData.logins.length;
             const p = appData.processes.length;
+            const c = chatMessages.length;
             document.getElementById('count-parts').textContent = pt;
             document.getElementById('count-notes').textContent = n;
             document.getElementById('count-logins').textContent = l;
             document.getElementById('count-processes').textContent = p;
             document.getElementById('count-all').textContent = pt + n + l + p;
+            const chatBadge = document.getElementById('count-chat');
+            if (chatBadge) chatBadge.textContent = c;
         }
 
         // --- Drag & Drop (SortableJS) nos Cards ---
@@ -1954,6 +2127,27 @@
         function renderAll() {
             updateCounts();
 
+            const secParts = document.getElementById('section-parts');
+            const secNotes = document.getElementById('section-notes');
+            const secLogins = document.getElementById('section-logins');
+            const secProcesses = document.getElementById('section-processes');
+            const secChat = document.getElementById('section-chat');
+            const emptyState = document.getElementById('empty-search-state');
+
+            if (currentTab === 'chat') {
+                secParts.classList.add('hidden');
+                secNotes.classList.add('hidden');
+                secLogins.classList.add('hidden');
+                secProcesses.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                secChat.classList.remove('hidden');
+                renderChatMessages();
+                lucide.createIcons();
+                return;
+            }
+
+            secChat.classList.add('hidden');
+
             const normalizedQuery = searchQuery.replace(/\s+/g, '');
 
             const filteredParts = appData.parts.filter(pt => {
@@ -1995,12 +2189,6 @@
                 )
             );
 
-            const secParts = document.getElementById('section-parts');
-            const secNotes = document.getElementById('section-notes');
-            const secLogins = document.getElementById('section-logins');
-            const secProcesses = document.getElementById('section-processes');
-            const emptyState = document.getElementById('empty-search-state');
-
             const showParts = (currentTab === 'all' || currentTab === 'parts') && (!searchQuery || filteredParts.length > 0);
             const showNotes = (currentTab === 'all' || currentTab === 'notes') && (!searchQuery || filteredNotes.length > 0);
             const showLogins = (currentTab === 'all' || currentTab === 'logins') && (!searchQuery || filteredLogins.length > 0);
@@ -2030,7 +2218,7 @@
         function renderParts(parts) {
             const grid = document.getElementById('grid-parts');
             if (parts.length === 0) {
-                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhuma peça cadastrada ainda. Clique em "+ Peça" para adicionar.</div>`;
+                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhuma peça cadastrada ainda.</div>`;
                 return;
             }
 
@@ -2047,7 +2235,7 @@
                             </span>
                             <div class="flex items-center gap-1.5">
                                 ${part.model ? `<span class="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate max-w-[140px]">${escapeHTML(part.model)}</span>` : ''}
-                                <i data-lucide="grip-vertical" title="Arraste para mover" class="w-4 h-4 text-slate-300 dark:text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab"></i>
+                                <i data-lucide="grip-vertical" class="w-4 h-4 text-slate-300 dark:text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab"></i>
                             </div>
                         </div>
 
@@ -2075,7 +2263,7 @@
 
                         <div class="flex items-center justify-between text-xs pt-0.5">
                             <span class="text-slate-400 font-medium">
-                                ${extraCount > 0 ? `+ ${extraCount} ${extraCount === 1 ? 'item no conjunto' : 'itens no conjunto'}` : 'Ver ficha técnica'}
+                                ${extraCount > 0 ? `+ ${extraCount} ${extraCount === 1 ? 'item no conjunto' : 'itens no conjunto'}` : 'Abrir'}
                             </span>
                             <span class="font-bold text-[#1C69D4] dark:text-[#4D92F0] flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
                                 Abrir <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
@@ -2205,7 +2393,7 @@
             copyAllBtn.classList.toggle('opacity-50', codes.length === 0);
 
             if (codes.length === 0) {
-                listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">Nenhum código cadastrado ainda. Clique em <strong>Editar</strong> no topo para adicionar.</div>`;
+                listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">Nenhum código cadastrado ainda.</div>`;
             } else {
                 listEl.innerHTML = codes.map((c, index) => `
                     <div class="flex items-center justify-between gap-3 px-4 py-3.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl hover:border-[#1C69D4] transition">
@@ -2244,7 +2432,7 @@
             badgeEl.textContent = `${codes.length} ${codes.length === 1 ? 'item' : 'itens'}`;
 
             if (codes.length === 0) {
-                listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">Nenhum item nesta lista. Adicione abaixo.</div>`;
+                listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">Nenhum item nesta lista.</div>`;
                 return;
             }
 
@@ -2255,13 +2443,13 @@
                             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
                                 ${index + 1}. Nome da Peça
                             </label>
-                            <input type="text" value="${escapeAttr(c.label || '')}" oninput="updateCodeFieldInOpenPart(${index}, 'label', this.value)" placeholder="Ex: Motor de Arranque" class="w-full px-3 py-1.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-lg text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" value="${escapeAttr(c.label || '')}" oninput="updateCodeFieldInOpenPart(${index}, 'label', this.value)" class="w-full px-3 py-1.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-lg text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
                                 Part Number / Código
                             </label>
-                            <input type="text" value="${escapeAttr(c.code || '')}" oninput="updateCodeFieldInOpenPart(${index}, 'code', this.value)" placeholder="Código da peça" class="w-full px-3 py-1.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-lg text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" value="${escapeAttr(c.code || '')}" oninput="updateCodeFieldInOpenPart(${index}, 'code', this.value)" class="w-full px-3 py-1.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-lg text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                     </div>
                     <div class="flex items-center justify-end shrink-0 sm:pt-3.5">
@@ -2394,7 +2582,7 @@
         function renderNotes(notes) {
             const grid = document.getElementById('grid-notes');
             if (notes.length === 0) {
-                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhuma anotação cadastrada. Clique em "+ Nota" para criar.</div>`;
+                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhuma anotação cadastrada.</div>`;
                 return;
             }
 
@@ -2431,7 +2619,7 @@
         function renderLogins(logins) {
             const grid = document.getElementById('grid-logins');
             if (logins.length === 0) {
-                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhum login salvo. Clique em "+ Login" para adicionar.</div>`;
+                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhum login salvo.</div>`;
                 return;
             }
 
@@ -2528,7 +2716,7 @@
         function renderProcesses(processes) {
             const grid = document.getElementById('grid-processes');
             if (processes.length === 0) {
-                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhum guia passo a passo criado. Clique em "+ Novo guia" para começar.</div>`;
+                grid.innerHTML = `<div class="col-span-full p-8 text-center border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl text-slate-400 text-sm">Nenhum guia passo a passo criado.</div>`;
                 return;
             }
 
@@ -2664,8 +2852,8 @@
 
             const hintEl = document.getElementById('viewer-footer-hint');
             hintEl.textContent = isPublic
-                ? (proc.ownerName ? `Guia público criado por ${proc.ownerName}` : 'Guia público visível para todos os usuários')
-                : 'Guia privado • Visível apenas na sua conta';
+                ? (proc.ownerName ? `Guia público criado por ${proc.ownerName}` : 'Guia público')
+                : 'Guia privado';
 
             const total = proc.steps.length;
             const done = proc.steps.filter(s => s.done).length;
@@ -2679,7 +2867,7 @@
             const flowEl = document.getElementById('viewer-steps-flow');
 
             if (total === 0) {
-                flowEl.innerHTML = `<div class="p-10 text-center text-slate-400 text-sm">Este guia ainda não possui etapas. Clique em "Editar" para adicionar.</div>`;
+                flowEl.innerHTML = `<div class="p-10 text-center text-slate-400 text-sm">Este guia ainda não possui etapas.</div>`;
                 return;
             }
 
@@ -2711,7 +2899,7 @@
                                         </span>
                                         ${videoInfo ? `
                                         <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/15 text-rose-500">
-                                            <i data-lucide="video" class="w-3 h-3"></i> Vídeo Tutorial
+                                            <i data-lucide="video" class="w-3 h-3"></i> Vídeo
                                         </span>
                                         ` : ''}
                                     </div>
@@ -2737,7 +2925,7 @@
                                 <div class="px-3.5 py-2 bg-[#11161F] border-b border-slate-800 flex items-center justify-between gap-2 text-xs">
                                     <span class="font-bold text-slate-200 flex items-center gap-1.5">
                                         <i data-lucide="play-circle" class="w-4 h-4 text-[#4D92F0]"></i>
-                                        <span>Demonstração em Vídeo (Google Drive)</span>
+                                        <span>Vídeo (Google Drive)</span>
                                     </span>
                                     <a href="${escapeAttr(videoInfo.originalUrl)}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-[#4D92F0] hover:underline flex items-center gap-1">
                                         <span>Abrir no Drive</span>
@@ -2754,7 +2942,7 @@
                         ${step.tip ? `
                         <div class="mt-3.5 sm:ml-12 bg-amber-500/10 border-l-4 border-amber-500 rounded-r-xl p-3 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
                             <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
-                            <div><strong>Dica Técnica:</strong> ${escapeHTML(step.tip)}</div>
+                            <div><strong>Dica:</strong> ${escapeHTML(step.tip)}</div>
                         </div>
                         ` : ''}
 
@@ -2827,11 +3015,11 @@
                 activeProcessDraft = {
                     id: 'p_' + Date.now(),
                     title: '',
-                    category: 'Peças & ETK',
+                    category: '',
                     description: '',
                     visibility: 'private',
                     ownerUid: currentUser?.uid || '',
-                    ownerName: currentUser?.displayName || (currentUser?.email ? currentUser.email.split('@')[0] : ''),
+                    ownerName: getCurrentUserDisplayName(),
                     order: 0,
                     steps: [
                         {
@@ -2955,22 +3143,22 @@
 
                         <div>
                             <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Título da Etapa *</label>
-                            <input type="text" id="ed-step-title-${idx}" value="${escapeAttr(step.title)}" placeholder="Ex: Abrir o sistema e inserir os 7 dígitos do chassi" class="w-full px-3 py-2 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="ed-step-title-${idx}" value="${escapeAttr(step.title)}" class="w-full px-3 py-2 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
 
-                        <!-- Editor Rich Text que preserva formatação ao colar -->
+                        <!-- Editor Rich Text -->
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                                <label class="block text-[11px] font-bold uppercase text-slate-500">Explicação (Aceita texto formatado ao colar)</label>
+                                <label class="block text-[11px] font-bold uppercase text-slate-500">Explicação</label>
                                 <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#19212E] p-1 rounded-lg border border-slate-200 dark:border-slate-700">
                                     <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'bold')" title="Negrito (Ctrl+B)" class="px-2 py-0.5 rounded text-xs font-extrabold hover:bg-white dark:hover:bg-[#0A0D12] transition">B</button>
                                     <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'italic')" title="Itálico (Ctrl+I)" class="px-2 py-0.5 rounded text-xs italic font-semibold hover:bg-white dark:hover:bg-[#0A0D12] transition">I</button>
                                     <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'underline')" title="Sublinhado (Ctrl+U)" class="px-2 py-0.5 rounded text-xs underline font-semibold hover:bg-white dark:hover:bg-[#0A0D12] transition">U</button>
-                                    <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'insertUnorderedList')" title="Lista com marcadores" class="px-2 py-0.5 rounded text-xs hover:bg-white dark:hover:bg-[#0A0D12] transition">• Lista</button>
+                                    <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'insertUnorderedList')" title="Lista" class="px-2 py-0.5 rounded text-xs hover:bg-white dark:hover:bg-[#0A0D12] transition">• Lista</button>
                                     <button type="button" onmousedown="event.preventDefault(); execRichCommand(${idx}, 'removeFormat')" title="Limpar formatação" class="px-2 py-0.5 rounded text-[11px] text-slate-500 hover:text-rose-500 transition">Limpar</button>
                                 </div>
                             </div>
-                            <div id="ed-step-rich-${idx}" contenteditable="true" onpaste="handleRichPaste(event, ${idx})" data-placeholder="Cole aqui o texto formatado (negrito, listas, links) ou digite a explicação..." class="rich-editor w-full min-h-[96px] max-h-72 overflow-y-auto px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-[#1C69D4] focus:outline-none leading-relaxed whitespace-pre-line">${initialRichHtml}</div>
+                            <div id="ed-step-rich-${idx}" contenteditable="true" onpaste="handleRichPaste(event, ${idx})" data-placeholder="Digite ou cole a explicação aqui..." class="rich-editor w-full min-h-[96px] max-h-72 overflow-y-auto px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-[#1C69D4] focus:outline-none leading-relaxed whitespace-pre-line">${initialRichHtml}</div>
                         </div>
 
                         <!-- Campo dedicado para Vídeo do Google Drive -->
@@ -2978,19 +3166,18 @@
                             <div class="flex items-center justify-between gap-2">
                                 <label for="ed-step-video-${idx}" class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                                     <i data-lucide="video" class="w-3.5 h-3.5 text-rose-500"></i>
-                                    <span>Vídeo do Google Drive (Opcional)</span>
+                                    <span>Link do Vídeo no Google Drive (Opcional)</span>
                                 </label>
                                 ${hasVideo ? `
                                 <button type="button" onclick="clearStepVideo(${idx})" class="text-[11px] font-semibold text-rose-500 hover:underline">Remover vídeo</button>
                                 ` : ''}
                             </div>
-                            <input type="url" id="ed-step-video-${idx}" value="${escapeAttr(step.videoUrl || '')}" oninput="updateEditorStepVideo(${idx}, this.value)" placeholder="Cole o link do vídeo no Google Drive (https://drive.google.com/file/d/...)" class="w-full px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
-                            <p class="text-[10px] text-slate-400">Dica: No Google Drive, deixe o compartilhamento do vídeo como <strong>"Qualquer pessoa com o link"</strong> para exibir o player diretamente no passo a passo.</p>
+                            <input type="url" id="ed-step-video-${idx}" value="${escapeAttr(step.videoUrl || '')}" oninput="updateEditorStepVideo(${idx}, this.value)" placeholder="https://drive.google.com/file/d/..." class="w-full px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
 
                         <div>
                             <label class="block text-[11px] font-bold uppercase text-amber-500 mb-1">Dica / Atenção (Opcional)</label>
-                            <input type="text" id="ed-step-tip-${idx}" value="${escapeAttr(step.tip || '')}" placeholder="Ex: Conferir se o veículo possui pacote M Sport..." class="w-full px-3 py-2 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                            <input type="text" id="ed-step-tip-${idx}" value="${escapeAttr(step.tip || '')}" class="w-full px-3 py-2 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
                         </div>
 
                         <div class="bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2.5">
@@ -3017,7 +3204,7 @@
                             </div>
 
                             <div id="url-box-${idx}" class="hidden flex gap-2">
-                                <input type="url" id="url-input-${idx}" placeholder="Cole o link da imagem (https://...)" class="flex-1 px-2.5 py-1.5 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                                <input type="url" id="url-input-${idx}" placeholder="https://..." class="flex-1 px-2.5 py-1.5 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                                 <button type="button" onclick="addStepImageUrl(${idx})" class="px-3 py-1.5 bg-[#1C69D4] text-white rounded-lg text-xs font-bold hover:bg-[#0653B6]">Adicionar</button>
                             </div>
 
@@ -3041,7 +3228,7 @@
                         <div class="w-0.5 h-3 bg-[#1C69D4]"></div>
                         <div class="w-full max-w-md flex items-center gap-2 bg-[#1C69D4]/15 border border-[#1C69D4]/30 rounded-full px-3.5 py-1.5">
                             <i data-lucide="arrow-down" class="w-3.5 h-3.5 text-[#1C69D4] shrink-0"></i>
-                            <input type="text" id="ed-step-arrow-${idx}" value="${escapeAttr(step.arrowLabel || '')}" placeholder="Texto da seta para Etapa ${idx + 2} (opcional)..." class="flex-1 bg-transparent text-xs text-slate-700 dark:text-slate-200 focus:outline-none">
+                            <input type="text" id="ed-step-arrow-${idx}" value="${escapeAttr(step.arrowLabel || '')}" placeholder="Texto da seta para Etapa ${idx + 2} (opcional)" class="flex-1 bg-transparent text-xs text-slate-700 dark:text-slate-200 focus:outline-none">
                         </div>
                         <div class="w-0.5 h-3 bg-[#1C69D4]"></div>
                     </div>
@@ -3228,13 +3415,13 @@
                 return;
             }
 
-            const authorName = currentUser?.displayName || (currentUser?.email ? currentUser.email.split('@')[0] : 'Lucas BMW');
+            const authorName = getCurrentUserDisplayName();
             const isPublic = activeProcessDraft.visibility === 'public';
 
             const finalProc = {
                 id: activeProcessDraft.id,
                 title: activeProcessDraft.title.trim(),
-                category: activeProcessDraft.category.trim() || 'Processo Geral',
+                category: activeProcessDraft.category.trim() || 'Geral',
                 description: activeProcessDraft.description.trim(),
                 visibility: isPublic ? 'public' : 'private',
                 ownerUid: activeProcessDraft.ownerUid || (currentUser?.uid || ''),
@@ -3252,13 +3439,11 @@
             };
 
             if (isPublic) {
-                // Salva como Público na coleção compartilhada e remove da lista privada se estava lá
                 await savePublicProcessToCloud(finalProc);
                 privateProcesses = privateProcesses.filter(p => p.id !== finalProc.id);
                 saveData();
                 showToast('Guia salvo como Público!');
             } else {
-                // Salva como Privado na conta do usuário e remove da coleção pública caso antes fosse público
                 const privIdx = privateProcesses.findIndex(p => p.id === finalProc.id);
                 if (privIdx !== -1) {
                     privateProcesses[privIdx] = finalProc;
@@ -3356,7 +3541,7 @@
                                 Acesso ${idx + 1}
                             </span>
                             ${showLabels ? `
-                            <input type="text" id="cred-label-${idx}" value="${escapeAttr(cred.label || '')}" oninput="updateLoginCredField(${idx}, 'label', this.value)" placeholder="Rótulo (Ex: Acesso 1, Caixa, Estoque)" class="flex-1 min-w-0 px-2.5 py-1 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <input type="text" id="cred-label-${idx}" value="${escapeAttr(cred.label || '')}" oninput="updateLoginCredField(${idx}, 'label', this.value)" placeholder="Rótulo" class="flex-1 min-w-0 px-2.5 py-1 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                             ` : `<input type="hidden" id="cred-label-${idx}" value="${escapeAttr(cred.label || '')}">`}
                         </div>
                         ${loginModalCredentials.length > 1 ? `
@@ -3369,12 +3554,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Usuário / E-mail *</label>
-                            <input type="text" id="cred-username-${idx}" required value="${escapeAttr(cred.username || '')}" oninput="updateLoginCredField(${idx}, 'username', this.value)" placeholder="Usuário" class="w-full px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <input type="text" id="cred-username-${idx}" required value="${escapeAttr(cred.username || '')}" oninput="updateLoginCredField(${idx}, 'username', this.value)" class="w-full px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Senha *</label>
                             <div class="flex gap-1.5">
-                                <input type="text" id="cred-password-${idx}" required value="${escapeAttr(cred.password || '')}" oninput="updateLoginCredField(${idx}, 'password', this.value)" placeholder="Senha" class="flex-1 min-w-0 px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <input type="text" id="cred-password-${idx}" required value="${escapeAttr(cred.password || '')}" oninput="updateLoginCredField(${idx}, 'password', this.value)" class="flex-1 min-w-0 px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                                 <button type="button" onclick="generateCredPassword(${idx})" title="Gerar senha" class="px-2.5 py-2 bg-slate-200 dark:bg-[#19212E] hover:bg-slate-300 dark:hover:bg-[#222D3E] rounded-xl text-[11px] font-bold transition shrink-0">Gerar</button>
                             </div>
                         </div>
@@ -3443,41 +3628,41 @@
             }
 
             if (type === 'part') {
-                titleEl.textContent = 'Nova Peça BMW';
+                titleEl.textContent = 'Nova Peça';
                 fieldsEl.innerHTML = `
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nome da Peça *</label>
-                            <input type="text" id="f-part-name" required placeholder="Ex: Filtro de Ar, Vela de Ignição..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="f-part-name" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Modelo / Chassi</label>
-                            <input type="text" id="f-part-model" placeholder="Ex: G20, U11, B48" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="f-part-model" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Part Number Principal *</label>
-                            <input type="text" id="f-part-code1" required placeholder="Ex: 12 41 8 671 505" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="f-part-code1" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Descrição do Item</label>
-                            <input type="text" id="f-part-label1" value="Peça Principal" placeholder="Ex: Motor de Arranque" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="f-part-label1" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">2º Código (Opcional)</label>
-                            <input type="text" id="f-part-code2" placeholder="Ex: 12 41 7 589 721" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="f-part-code2" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Qual item é?</label>
-                            <input type="text" id="f-part-label2" placeholder="Ex: Parafuso Fixação (2x)" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Descrição do 2º Item</label>
+                            <input type="text" id="f-part-label2" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Observações (Opcional)</label>
-                        <textarea id="f-part-notes" rows="2" placeholder="Detalhes técnicos, compatibilidade..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none"></textarea>
+                        <textarea id="f-part-notes" rows="2" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none"></textarea>
                     </div>
                 `;
             } else if (type === 'note') {
@@ -3485,12 +3670,12 @@
                 fieldsEl.innerHTML = `
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Título *</label>
-                        <input type="text" id="f-title" required value="${item ? escapeAttr(item.title) : ''}" placeholder="Ex: Lembretes da semana..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                        <input type="text" id="f-title" required value="${item ? escapeAttr(item.title) : ''}" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Etiqueta</label>
-                            <input type="text" id="f-tag" value="${item ? escapeAttr(item.tag) : 'Operação'}" placeholder="Ex: Operação" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <input type="text" id="f-tag" value="${item ? escapeAttr(item.tag) : ''}" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Cor</label>
@@ -3505,7 +3690,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Conteúdo *</label>
-                        <textarea id="f-content" rows="5" required placeholder="Escreva sua anotação..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">${item ? escapeHTML(item.content) : ''}</textarea>
+                        <textarea id="f-content" rows="5" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">${item ? escapeHTML(item.content) : ''}</textarea>
                     </div>
                 `;
             } else if (type === 'login') {
@@ -3522,11 +3707,11 @@
                 fieldsEl.innerHTML = `
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Serviço ou Sistema *</label>
-                        <input type="text" id="f-service" required value="${item ? escapeAttr(item.service) : ''}" placeholder="Ex: NBS, Catálogo ETK..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                        <input type="text" id="f-service" required value="${item ? escapeAttr(item.service) : ''}" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Link (Opcional)</label>
-                        <input type="url" id="f-url" value="${item ? escapeAttr(item.url || '') : ''}" placeholder="https://..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                        <input type="url" id="f-url" value="${item ? escapeAttr(item.url || '') : ''}" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                     </div>
 
                     <div class="space-y-2.5">
@@ -3542,7 +3727,7 @@
 
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Observação (Opcional)</label>
-                        <input type="text" id="f-notes" value="${item ? escapeAttr(item.notes || '') : ''}" placeholder="Ex: Dois acessos para entrar no NBS..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                        <input type="text" id="f-notes" value="${item ? escapeAttr(item.notes || '') : ''}" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
                     </div>
                 `;
 
