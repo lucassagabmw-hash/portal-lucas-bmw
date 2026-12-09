@@ -2,8 +2,18 @@
 <html lang="pt-BR" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Portal Lucas BMW • Centro Técnico & Operacional</title>
+
+    <!-- Configurações PWA / App Web Mobile -->
+    <meta name="theme-color" content="#0A0D12">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lucas BMW">
+    <link id="pwa-manifest" rel="manifest">
+    <link id="apple-touch-icon" rel="apple-touch-icon">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
@@ -54,11 +64,9 @@
     <!-- Login / Auth Gate Screen -->
     <div id="auth-screen" class="fixed inset-0 z-[70] bg-[#F4F6F9] dark:bg-[#0A0D12] flex items-center justify-center p-4 overflow-y-auto">
         <div class="w-full max-w-md bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 rounded-2xl shadow-2xl overflow-hidden my-auto">
-            <!-- BMW M Performance Top Accent -->
             <div class="h-1.5 w-full m-stripe"></div>
 
             <div class="p-7 sm:p-8 space-y-6">
-                <!-- Brand Header -->
                 <div class="flex flex-col items-center text-center space-y-3">
                     <div class="w-14 h-14 rounded-2xl bg-[#0A0D12] dark:bg-[#19212E] border border-slate-200 dark:border-slate-700/80 shadow-lg flex items-center justify-center relative">
                         <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
@@ -84,7 +92,6 @@
                     </div>
                 </div>
 
-                <!-- Config Warning -->
                 <div id="firebase-config-warning" class="hidden bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 rounded-xl p-4 text-left text-xs text-amber-800 dark:text-amber-200 space-y-1.5">
                     <p class="font-bold flex items-center gap-1.5">
                         <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500 shrink-0"></i>
@@ -99,7 +106,6 @@
                 </div>
 
                 <div id="auth-actions" class="hidden space-y-4">
-                    <!-- Google Sign-In -->
                     <button id="google-login-btn" type="button" onclick="signInWithGoogle()" class="w-full py-3 px-4 bg-slate-50 dark:bg-[#19212E] hover:bg-slate-100 dark:hover:bg-[#202B3C] text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700/80 rounded-xl font-semibold text-sm flex items-center justify-center gap-3 transition">
                         <svg class="w-5 h-5" viewBox="0 0 24 24">
                             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
@@ -110,14 +116,12 @@
                         <span>Continuar com Google</span>
                     </button>
 
-                    <!-- Divider -->
                     <div class="relative flex items-center py-0.5">
                         <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
                         <span class="shrink mx-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">ou acesso por e-mail</span>
                         <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
                     </div>
 
-                    <!-- Email & Password Form -->
                     <form id="email-auth-form" onsubmit="handleEmailAuthSubmit(event)" class="space-y-3.5 text-left">
                         <div>
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">E-mail</label>
@@ -184,7 +188,6 @@
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-72 bg-white dark:bg-[#11161F] border-r border-slate-200 dark:border-slate-800/90 flex flex-col justify-between transition-transform duration-300 -translate-x-full md:translate-x-0 overflow-y-auto">
         <div>
-            <!-- BMW M Accent Bar -->
             <div class="h-1.5 w-full m-stripe"></div>
 
             <!-- Brand Logo -->
@@ -272,7 +275,7 @@
             </nav>
         </div>
 
-        <!-- Bottom Controls: Backup & Theme -->
+        <!-- Bottom Controls: Backup, Theme & Hidden PWA Install -->
         <div class="p-4 border-t border-slate-200 dark:border-slate-800/90 space-y-2.5">
             <div class="grid grid-cols-2 gap-2">
                 <button onclick="exportData()" title="Exportar backup JSON" class="flex items-center justify-center gap-1.5 py-2 px-2.5 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-[#1C69D4] transition">
@@ -295,6 +298,13 @@
                     <div class="w-3 h-3 bg-white rounded-full absolute top-0.5 left-0.5 dark:translate-x-3 transition-transform"></div>
                 </div>
             </button>
+
+            <!-- Gatilho discreto para baixar como Web App no celular -->
+            <div class="pt-0.5 flex items-center justify-center">
+                <button type="button" onclick="triggerHiddenAppInstall()" title="Configuração do dispositivo" class="text-[10px] font-mono tracking-wider text-slate-400/40 dark:text-slate-600/50 hover:text-slate-400 dark:hover:text-slate-400 transition-colors select-none py-1 px-2">
+                    v2.6 • Portal BMW
+                </button>
+            </div>
         </div>
     </aside>
 
@@ -303,7 +313,6 @@
         <!-- Top Bar: Search & Quick Add -->
         <div class="sticky top-0 z-20 bg-[#F4F6F9]/90 dark:bg-[#0A0D12]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-8 py-4">
             <div class="max-w-6xl mx-auto flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-                <!-- Search Input -->
                 <div class="relative flex-1 max-w-lg">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input type="text" id="global-search" placeholder="Pesquisar Part Number, peça, chassi, login ou guia..." 
@@ -313,7 +322,6 @@
                     </button>
                 </div>
 
-                <!-- Action Buttons -->
                 <div class="flex flex-wrap items-center gap-2">
                     <button onclick="openModal('part')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#1C69D4] hover:bg-[#0653B6] text-white rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-[#1C69D4]/20 transition">
                         <i data-lucide="plus" class="w-4 h-4"></i>
@@ -398,7 +406,7 @@
                         </div>
                         <div>
                             <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Procedimentos &amp; Guias Passo a Passo</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Fluxos visuais com prints e instruções para consulta rápida</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Fluxos visuais com vídeos do Drive, prints e instruções</p>
                         </div>
                     </div>
                     <button onclick="openProcessEditor()" class="text-xs font-bold text-[#4D92F0] hover:underline">+ Novo guia</button>
@@ -419,12 +427,11 @@
         </div>
     </main>
 
-    <!-- Part Detail Modal (Clean Read-Only View + Toggleable Edit Mode) -->
+    <!-- Part Detail Modal -->
     <div id="part-detail-modal" onclick="closePartDetailModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
         <div onclick="event.stopPropagation()" class="bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
             <div class="h-1 w-full m-stripe shrink-0"></div>
 
-            <!-- Modal Header -->
             <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 shrink-0">
                 <div class="space-y-1.5 min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
@@ -454,11 +461,9 @@
                 </div>
             </div>
 
-            <!-- Modal Body -->
             <div class="p-6 overflow-y-auto flex-1">
                 <input type="hidden" id="detail-part-id">
 
-                <!-- 1. CLEAN VIEW MODE -->
                 <div id="part-view-container" class="space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span id="view-codes-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -485,7 +490,6 @@
                     </div>
                 </div>
 
-                <!-- 2. EDIT MODE -->
                 <div id="part-edit-container" class="hidden space-y-6">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
@@ -531,7 +535,6 @@
                 </div>
             </div>
 
-            <!-- Modal Footer -->
             <div class="px-6 py-4 bg-slate-50 dark:bg-[#0A0D12] border-t border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
                 <div id="part-view-footer" class="w-full flex items-center justify-between">
                     <span class="text-xs text-slate-400">Clique em "Editar" acima para alterar</span>
@@ -593,7 +596,7 @@
             <div id="viewer-steps-flow" class="p-4 sm:p-8 overflow-y-auto flex-1 space-y-0"></div>
 
             <div class="px-6 py-3.5 bg-white dark:bg-[#11161F] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-                <span class="text-xs text-slate-400">Clique nas imagens para ampliar</span>
+                <span class="text-xs text-slate-400">Clique nas imagens para ampliar ou assista ao vídeo direto na etapa</span>
                 <button onclick="closeProcessViewer()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-[#19212E] hover:bg-slate-200 dark:hover:bg-[#222D3E] text-slate-700 dark:text-slate-200 transition">
                     Fechar
                 </button>
@@ -643,8 +646,8 @@
                 <div class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h4 class="text-sm font-extrabold text-slate-800 dark:text-white">Etapas &amp; Conexões</h4>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Organize a sequência, adicione prints ou imagens e defina as setas.</p>
+                            <h4 class="text-sm font-extrabold text-slate-800 dark:text-white">Etapas, Vídeos &amp; Conexões</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Organize a sequência, anexe vídeos do Drive, prints e defina as setas.</p>
                         </div>
                         <button type="button" onclick="addEditorStep()" class="px-3.5 py-2 bg-[#1C69D4] hover:bg-[#0653B6] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
                             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -733,6 +736,55 @@
         </div>
     </div>
 
+    <!-- Hidden PWA Install Modal -->
+    <div id="pwa-install-modal" onclick="closePwaModal()" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+            <div class="h-1 w-full m-stripe"></div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-[#1C69D4]/15 text-[#1C69D4] flex items-center justify-center">
+                            <i data-lucide="smartphone" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Instalar App Web</h3>
+                            <p class="text-[11px] text-slate-400">Acesso direto na tela inicial</p>
+                        </div>
+                    </div>
+                    <button onclick="closePwaModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-[#19212E]">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div id="pwa-native-box" class="hidden space-y-3">
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Seu dispositivo suporta instalação direta. O portal funcionará como um aplicativo nativo em tela cheia.
+                    </p>
+                    <button type="button" onclick="executeNativeInstall()" class="w-full py-2.5 px-4 bg-[#1C69D4] hover:bg-[#0653B6] text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#1C69D4]/20 transition">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Baixar e Instalar App</span>
+                    </button>
+                </div>
+
+                <div id="pwa-manual-box" class="space-y-3 text-xs text-slate-600 dark:text-slate-300">
+                    <p class="leading-relaxed">Para deixar como aplicativo no seu celular:</p>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 space-y-2">
+                        <p class="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#1C69D4]"></span> Android (Chrome)
+                        </p>
+                        <p class="text-slate-500 dark:text-slate-400">Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito e selecione <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 space-y-2">
+                        <p class="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#1C69D4]"></span> iPhone (Safari)
+                        </p>
+                        <p class="text-slate-500 dark:text-slate-400">Toque no ícone de <strong>Compartilhar (□↑)</strong> na barra inferior e escolha <strong>"Adicionar à Tela de Início"</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Import Local Storage Prompt Modal -->
     <div id="migrate-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
         <div class="bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
@@ -789,6 +841,112 @@
 
         const LEGACY_STORAGE_KEY = 'workhub_data_v1';
         const THEME_KEY = 'workhub_theme';
+
+        // --- PWA Setup (Dynamic Manifest + Icon + Install Prompt) ---
+        let deferredInstallPrompt = null;
+
+        function setupWebAppManifest() {
+            const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="112" fill="#0A0D12"/>
+                <circle cx="256" cy="256" r="196" fill="#0B0F17" stroke="#94A3B8" stroke-width="18"/>
+                <circle cx="256" cy="256" r="126" fill="#FFFFFF" stroke="#475569" stroke-width="8"/>
+                <path d="M256 130 A126 126 0 0 1 382 256 L256 256 Z" fill="#1C69D4"/>
+                <path d="M256 382 A126 126 0 0 1 130 256 L256 256 Z" fill="#1C69D4"/>
+                <line x1="256" y1="130" x2="256" y2="382" stroke="#0B0F17" stroke-width="12"/>
+                <line x1="130" y1="256" x2="382" y2="256" stroke="#0B0F17" stroke-width="12"/>
+            </svg>`;
+            const iconDataUri = 'data:image/svg+xml;utf8,' + encodeURIComponent(iconSvg.trim());
+
+            const appleIcon = document.getElementById('apple-touch-icon');
+            if (appleIcon) appleIcon.href = iconDataUri;
+
+            const manifestObj = {
+                name: 'Portal Lucas BMW',
+                short_name: 'Lucas BMW',
+                description: 'Centro Técnico & Operacional BMW Aftersales',
+                start_url: window.location.href,
+                display: 'standalone',
+                background_color: '#0A0D12',
+                theme_color: '#0A0D12',
+                icons: [
+                    { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml' },
+                    { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml' }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestEl = document.getElementById('pwa-manifest');
+            if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        window.triggerHiddenAppInstall = function() {
+            const modal = document.getElementById('pwa-install-modal');
+            const nativeBox = document.getElementById('pwa-native-box');
+            const manualBox = document.getElementById('pwa-manual-box');
+
+            if (deferredInstallPrompt) {
+                nativeBox.classList.remove('hidden');
+                manualBox.classList.add('hidden');
+            } else {
+                nativeBox.classList.add('hidden');
+                manualBox.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closePwaModal = function() {
+            const modal = document.getElementById('pwa-install-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.executeNativeInstall = async function() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast('App instalado na tela inicial!');
+            }
+            deferredInstallPrompt = null;
+            closePwaModal();
+        };
+
+        // --- Google Drive Video URL Converter ---
+        function parseGoogleDriveVideoUrl(rawUrl) {
+            if (!rawUrl) return null;
+            const trimmed = rawUrl.trim();
+            if (!trimmed) return null;
+
+            // Extrai o ID do arquivo em formatos comuns do Google Drive:
+            // - https://drive.google.com/file/d/FILE_ID/view?usp=sharing
+            // - https://drive.google.com/open?id=FILE_ID
+            // - https://drive.google.com/uc?id=FILE_ID
+            const fileIdMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (fileIdMatch && fileIdMatch[1]) {
+                return {
+                    embedUrl: `https://drive.google.com/file/d/${fileIdMatch[1]}/preview`,
+                    originalUrl: trimmed
+                };
+            }
+
+            // Caso o usuário já tenha colado um link /preview ou embed externo
+            if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+                return {
+                    embedUrl: trimmed,
+                    originalUrl: trimmed
+                };
+            }
+
+            return null;
+        }
 
         function makeDiagramDataUri(svgContent) {
             return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgContent.trim());
@@ -918,6 +1076,7 @@
                             text: 'Pegue a numeração do chassi na Ordem de Serviço ou no para-brisa do veículo e separe apenas os 7 últimos caracteres (ex: FH48291). Insira no campo VIN do ETK e clique em Pesquisar.',
                             tip: 'Nunca pesquise apenas pelo ano/modelo genérico, pois freios M Sport e sensores mudam conforme o pacote de fábrica.',
                             arrowLabel: 'Com o carro carregado no ETK, avançar para os grupos',
+                            videoUrl: '',
                             images: [demoSvgEtkVin],
                             done: false
                         },
@@ -926,6 +1085,7 @@
                             text: 'Abra a árvore de grupos (ex: Grupo 11 para Motor, Grupo 34 para Freios) e clique na ilustração correspondente à peça solicitada pelo mecânico ou consultor.',
                             tip: 'Confira as observações de opção (ex: S337A = Pacote M Sport) e datas de fabricação antes de copiar o código.',
                             arrowLabel: 'Copiar o código de 11 dígitos e ir para o estoque',
+                            videoUrl: '',
                             images: [demoSvgEtkGroup],
                             done: false
                         }
@@ -974,6 +1134,7 @@
 
         // --- Initialization ---
         window.addEventListener('DOMContentLoaded', () => {
+            setupWebAppManifest();
             initTheme();
             setupEventListeners();
             lucide.createIcons();
@@ -1007,7 +1168,7 @@
             });
         });
 
-        // --- Firebase Auth Functions (Google + Email/Senha) ---
+        // --- Firebase Auth Functions ---
         function clearAuthMessages() {
             const errEl = document.getElementById('auth-error-msg');
             const infoEl = document.getElementById('auth-info-msg');
@@ -1284,6 +1445,7 @@
                     text: s.text || '',
                     tip: s.tip || '',
                     arrowLabel: s.arrowLabel !== undefined ? s.arrowLabel : '',
+                    videoUrl: s.videoUrl || '',
                     images: Array.isArray(s.images) ? s.images : (s.image ? [s.image] : []),
                     done: Boolean(s.done)
                 })) : []
@@ -1315,7 +1477,7 @@
             }, 350);
         }
 
-        // --- Theme Management (Default: BMW Dark Carbon) ---
+        // --- Theme Management ---
         function initTheme() {
             const savedTheme = localStorage.getItem(THEME_KEY);
             if (savedTheme === 'light') {
@@ -1536,7 +1698,7 @@
             `}).join('');
         }
 
-        // --- Part Detail Modal (Clean View Mode + Toggleable Edit Mode) ---
+        // --- Part Detail Modal ---
         window.openPartDetailModal = function(partId) {
             const original = appData.parts.find(p => p.id === partId);
             if (!original) return;
@@ -1979,15 +2141,24 @@
             grid.innerHTML = processes.map(proc => {
                 const totalSteps = proc.steps.length;
                 const doneSteps = proc.steps.filter(s => s.done).length;
+                const videoCount = proc.steps.filter(s => s.videoUrl && s.videoUrl.trim() !== '').length;
                 const progress = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
 
                 return `
                 <div onclick="openProcessViewer('${proc.id}')" class="group cursor-pointer bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-800/90 hover:border-[#1C69D4] dark:hover:border-[#1C69D4] rounded-2xl p-5 shadow-xs hover:shadow-lg hover:shadow-[#1C69D4]/10 transition-all flex flex-col justify-between space-y-4">
                     <div class="space-y-3">
                         <div class="flex items-start justify-between gap-2">
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#1C69D4]/15 text-[#1C69D4] dark:text-[#4D92F0]">
-                                ${escapeHTML(proc.category || 'Processo')}
-                            </span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#1C69D4]/15 text-[#1C69D4] dark:text-[#4D92F0]">
+                                    ${escapeHTML(proc.category || 'Processo')}
+                                </span>
+                                ${videoCount > 0 ? `
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-500 flex items-center gap-1">
+                                    <i data-lucide="play-circle" class="w-3 h-3"></i>
+                                    <span>Vídeo</span>
+                                </span>
+                                ` : ''}
+                            </div>
                             <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
                                 <button onclick="openProcessEditor('${proc.id}')" title="Editar guia" class="p-1.5 text-slate-400 hover:text-[#1C69D4] rounded-lg hover:bg-slate-100 dark:hover:bg-[#19212E]">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -2086,6 +2257,7 @@
                 const isCurrent = idx === firstPendingIdx;
                 const isLast = idx === total - 1;
                 const images = step.images || [];
+                const videoInfo = parseGoogleDriveVideoUrl(step.videoUrl);
 
                 const cardBorderClass = step.done
                     ? 'border-emerald-500/40 bg-white/80 dark:bg-[#11161F]/70'
@@ -2102,9 +2274,16 @@
                                     ${step.done ? '<i data-lucide="check" class="w-4 h-4"></i>' : idx + 1}
                                 </div>
                                 <div class="min-w-0">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider ${step.done ? 'text-emerald-500' : isCurrent ? 'text-[#1C69D4]' : 'text-slate-400'}">
-                                        Passo ${idx + 1}
-                                    </span>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider ${step.done ? 'text-emerald-500' : isCurrent ? 'text-[#1C69D4]' : 'text-slate-400'}">
+                                            Passo ${idx + 1}
+                                        </span>
+                                        ${videoInfo ? `
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/15 text-rose-500">
+                                            <i data-lucide="video" class="w-3 h-3"></i> Vídeo Tutorial
+                                        </span>
+                                        ` : ''}
+                                    </div>
                                     <h4 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 leading-snug ${step.done ? 'line-through opacity-75' : ''}">
                                         ${escapeHTML(step.title || `Etapa ${idx + 1}`)}
                                     </h4>
@@ -2123,6 +2302,26 @@
                         </div>
                         ` : ''}
 
+                        ${videoInfo ? `
+                        <div class="mt-4 sm:pl-12 space-y-2">
+                            <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-black shadow-lg">
+                                <div class="px-3.5 py-2 bg-[#11161F] border-b border-slate-800 flex items-center justify-between gap-2 text-xs">
+                                    <span class="font-bold text-slate-200 flex items-center gap-1.5">
+                                        <i data-lucide="play-circle" class="w-4 h-4 text-[#4D92F0]"></i>
+                                        <span>Demonstração em Vídeo (Google Drive)</span>
+                                    </span>
+                                    <a href="${escapeAttr(videoInfo.originalUrl)}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-[#4D92F0] hover:underline flex items-center gap-1">
+                                        <span>Abrir no Drive</span>
+                                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                                    </a>
+                                </div>
+                                <div class="relative w-full aspect-video bg-black">
+                                    <iframe src="${escapeAttr(videoInfo.embedUrl)}" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
+                                </div>
+                            </div>
+                        </div>
+                        ` : ''}
+
                         ${step.tip ? `
                         <div class="mt-3.5 sm:ml-12 bg-amber-500/10 border-l-4 border-amber-500 rounded-r-xl p-3 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
                             <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
@@ -2132,7 +2331,7 @@
 
                         ${images.length > 0 ? `
                         <div class="mt-4 sm:pl-12 grid grid-cols-1 ${images.length > 1 ? 'sm:grid-cols-2' : ''} gap-3">
-                            ${images.map((imgSrc, imgIdx) => `
+                            ${images.map((imgSrc) => `
                                 <div onclick="openLightbox('${escapeAttr(imgSrc)}', 'Passo ${idx + 1}: ${escapeAttr(step.title || '')}')" class="group/img relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#0A0D12] cursor-zoom-in">
                                     <img src="${escapeAttr(imgSrc)}" alt="Ilustração do Passo ${idx + 1}" onerror="this.src='https://placehold.co/600x300/11161F/94a3b8?text=Imagem+indisponivel'" class="w-full max-h-72 object-contain mx-auto transition-transform duration-300 group-hover/img:scale-[1.02]">
                                 </div>
@@ -2187,6 +2386,7 @@
                             text: '',
                             tip: '',
                             arrowLabel: '',
+                            videoUrl: '',
                             images: [],
                             done: false
                         }
@@ -2225,10 +2425,12 @@
                 const txtEl = document.getElementById(`ed-step-text-${idx}`);
                 const tipEl = document.getElementById(`ed-step-tip-${idx}`);
                 const arrEl = document.getElementById(`ed-step-arrow-${idx}`);
+                const vidEl = document.getElementById(`ed-step-video-${idx}`);
                 if (tEl) step.title = tEl.value;
                 if (txtEl) step.text = txtEl.value;
                 if (tipEl) step.tip = tipEl.value;
                 if (arrEl) step.arrowLabel = arrEl.value;
+                if (vidEl) step.videoUrl = vidEl.value;
             });
         }
 
@@ -2244,6 +2446,7 @@
                 const isFirst = idx === 0;
                 const isLast = idx === steps.length - 1;
                 const images = step.images || [];
+                const hasVideo = Boolean(step.videoUrl && step.videoUrl.trim() !== '');
 
                 return `
                 <div class="space-y-2">
@@ -2283,6 +2486,21 @@
                         <div>
                             <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Explicação</label>
                             <textarea id="ed-step-text-${idx}" rows="3" placeholder="Descreva o que fazer nesta etapa..." class="w-full px-3 py-2 bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#1C69D4] focus:outline-none leading-relaxed">${escapeHTML(step.text)}</textarea>
+                        </div>
+
+                        <!-- Campo dedicado para Vídeo do Google Drive -->
+                        <div class="bg-slate-50 dark:bg-[#0A0D12] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="ed-step-video-${idx}" class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                                    <i data-lucide="video" class="w-3.5 h-3.5 text-rose-500"></i>
+                                    <span>Vídeo do Google Drive (Opcional)</span>
+                                </label>
+                                ${hasVideo ? `
+                                <button type="button" onclick="clearStepVideo(${idx})" class="text-[11px] font-semibold text-rose-500 hover:underline">Remover vídeo</button>
+                                ` : ''}
+                            </div>
+                            <input type="url" id="ed-step-video-${idx}" value="${escapeAttr(step.videoUrl || '')}" oninput="updateEditorStepVideo(${idx}, this.value)" placeholder="Cole o link do vídeo no Google Drive (https://drive.google.com/file/d/...)" class="w-full px-3 py-2 bg-white dark:bg-[#11161F] border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-[#1C69D4] focus:outline-none">
+                            <p class="text-[10px] text-slate-400">Dica: No Google Drive, deixe o compartilhamento do vídeo como <strong>"Qualquer pessoa com o link"</strong> para exibir o player diretamente no passo a passo.</p>
                         </div>
 
                         <div>
@@ -2350,6 +2568,18 @@
             lucide.createIcons();
         }
 
+        window.updateEditorStepVideo = function(idx, val) {
+            if (!activeProcessDraft || !activeProcessDraft.steps[idx]) return;
+            activeProcessDraft.steps[idx].videoUrl = val;
+        };
+
+        window.clearStepVideo = function(idx) {
+            syncEditorDraftFromDOM();
+            if (!activeProcessDraft || !activeProcessDraft.steps[idx]) return;
+            activeProcessDraft.steps[idx].videoUrl = '';
+            renderEditorSteps();
+        };
+
         window.addEditorStep = function() {
             syncEditorDraftFromDOM();
             activeProcessDraft.steps.push({
@@ -2357,6 +2587,7 @@
                 text: '',
                 tip: '',
                 arrowLabel: '',
+                videoUrl: '',
                 images: [],
                 done: false
             });
@@ -2370,6 +2601,7 @@
                 text: '',
                 tip: '',
                 arrowLabel: '',
+                videoUrl: '',
                 images: [],
                 done: false
             });
@@ -2500,7 +2732,12 @@
                 return;
             }
 
-            const validSteps = activeProcessDraft.steps.filter(s => s.title.trim() || s.text.trim() || (s.images && s.images.length > 0));
+            const validSteps = activeProcessDraft.steps.filter(s =>
+                s.title.trim() ||
+                s.text.trim() ||
+                (s.videoUrl && s.videoUrl.trim()) ||
+                (s.images && s.images.length > 0)
+            );
             if (validSteps.length === 0) {
                 showToast('Preencha pelo menos uma etapa.', 'error');
                 return;
@@ -2516,6 +2753,7 @@
                     text: s.text.trim(),
                     tip: s.tip.trim(),
                     arrowLabel: s.arrowLabel.trim(),
+                    videoUrl: (s.videoUrl || '').trim(),
                     images: s.images || [],
                     done: Boolean(s.done)
                 }))
