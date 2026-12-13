@@ -2663,8 +2663,14 @@
 
             document.getElementById('detail-part-id').value = activePartDraft.id;
             document.getElementById('detail-delete-btn').onclick = () => {
+                // Guardar o ID antes de fechar: closePartDetailModal limpa activePartDraft.
+                const partIdToDelete = activePartDraft?.id;
+                if (!partIdToDelete) {
+                    showToast('Não foi possível identificar a peça para excluir.', 'error');
+                    return;
+                }
                 closePartDetailModal();
-                requestDelete('parts', activePartDraft.id);
+                requestDelete('parts', partIdToDelete);
             };
 
             applyPartModalMode();
