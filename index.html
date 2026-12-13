@@ -369,7 +369,13 @@
                         <span class="w-1.5 h-4 rounded-full bg-[#1C69D4]"></span>
                         <span>Peças &amp; Part Numbers</span>
                     </h2>
-                    <button onclick="openModal('part')" class="text-xs font-semibold text-[#1C69D4] hover:underline">+ Adicionar</button>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="openBulkPartsModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#1C69D4] transition">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                            Importar planilha
+                        </button>
+                        <button onclick="openModal('part')" class="text-xs font-semibold text-[#1C69D4] hover:underline">+ Adicionar</button>
+                    </div>
                 </div>
                 <div id="grid-parts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </section>
@@ -530,6 +536,35 @@
             </div>
             <div class="flex-1 bg-slate-900">
                 <iframe id="pdf-viewer-frame" src="" class="w-full h-full border-0"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Parts Import Modal -->
+    <div id="bulk-parts-modal" onclick="closeBulkPartsModal()" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="h-0.5 w-full m-stripe shrink-0"></div>
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Importação em massa de peças</h3>
+                    <p class="text-xs text-slate-500 mt-1">Cole as duas colunas da planilha do Excel.</p>
+                </div>
+                <button type="button" onclick="closeBulkPartsModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-[#161C27]"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                <div class="rounded-xl bg-blue-50 dark:bg-[#1C69D4]/10 border border-blue-100 dark:border-[#1C69D4]/20 p-3 text-xs text-slate-600 dark:text-slate-300">
+                    <strong class="text-[#1C69D4]">Como usar:</strong> no Excel, selecione as colunas de <strong>Nome da peça</strong> e <strong>Código</strong>, copie e cole aqui. Cada linha será cadastrada como uma peça separada.
+                </div>
+                <div>
+                    <label for="bulk-parts-input" class="block text-xs font-semibold text-slate-500 mb-1.5">Dados copiados do Excel</label>
+                    <textarea id="bulk-parts-input" oninput="previewBulkParts()" rows="9" placeholder="Nome da peça        Código&#10;Filtro de óleo       11428575211&#10;Pastilha de freio     34116860017" class="w-full px-3.5 py-3 bg-slate-50 dark:bg-[#07090D] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1C69D4]/40 resize-y"></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">A separação entre as colunas deve ser feita por tabulação (como ao copiar diretamente do Excel).</p>
+                </div>
+                <div id="bulk-parts-preview" class="hidden space-y-2"></div>
+            </div>
+            <div class="px-5 sm:px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+                <button type="button" onclick="closeBulkPartsModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#161C27]">Cancelar</button>
+                <button type="button" id="bulk-parts-import-btn" onclick="importBulkParts()" disabled class="px-4 py-2.5 rounded-xl bg-[#1C69D4] hover:bg-[#0653B6] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition inline-flex items-center justify-center gap-2"><i data-lucide="upload" class="w-4 h-4"></i> Cadastrar peças</button>
             </div>
         </div>
     </div>
@@ -3644,6 +3679,98 @@
             closeModal();
             renderAll();
             showToast('Salvo!');
+        };
+
+        // --- Bulk Parts Import ---
+        let bulkPartsReady = [];
+
+        window.openBulkPartsModal = function() {
+            bulkPartsReady = [];
+            document.getElementById('bulk-parts-input').value = '';
+            document.getElementById('bulk-parts-preview').classList.add('hidden');
+            document.getElementById('bulk-parts-preview').innerHTML = '';
+            document.getElementById('bulk-parts-import-btn').disabled = true;
+            const modal = document.getElementById('bulk-parts-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeBulkPartsModal = function() {
+            const modal = document.getElementById('bulk-parts-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.previewBulkParts = function() {
+            const raw = document.getElementById('bulk-parts-input').value.trim();
+            const preview = document.getElementById('bulk-parts-preview');
+            const importBtn = document.getElementById('bulk-parts-import-btn');
+            bulkPartsReady = [];
+            if (!raw) {
+                preview.classList.add('hidden');
+                importBtn.disabled = true;
+                return;
+            }
+
+            const lines = raw.split(/\r?\n/).filter(line => line.trim() !== '');
+            const parsed = lines.map((line, index) => {
+                const cols = line.split('\t');
+                // Also accepts semicolon-separated or comma-separated text when it has exactly two columns.
+                const values = cols.length > 1 ? cols : (line.includes(';') ? line.split(';') : line.split(','));
+                return { name: (values[0] || '').trim(), code: (values[1] || '').trim(), line: index + 1 };
+            });
+
+            const first = parsed[0];
+            if (first && /^(nome|peça|peca|descrição|descricao|part name)$/i.test(first.name) && /^(código|codigo|part number|code)$/i.test(first.code)) parsed.shift();
+
+            const existingCodes = new Set(appData.parts.flatMap(p => (p.codes || []).map(c => (c.code || '').trim().toLowerCase())).filter(Boolean));
+            const seenCodes = new Set();
+            const valid = [];
+            let invalid = 0, duplicates = 0;
+            parsed.forEach(row => {
+                if (!row.name || !row.code) { invalid++; return; }
+                const key = row.code.toLowerCase();
+                if (existingCodes.has(key) || seenCodes.has(key)) { duplicates++; return; }
+                seenCodes.add(key);
+                valid.push(row);
+            });
+            bulkPartsReady = valid;
+
+            preview.classList.remove('hidden');
+            preview.innerHTML = `
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 p-3"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${valid.length}</div><div class="text-[10px] text-slate-500">Prontas</div></div>
+                    <div class="rounded-xl bg-amber-50 dark:bg-amber-500/10 p-3"><div class="text-lg font-bold text-amber-600 dark:text-amber-400">${duplicates}</div><div class="text-[10px] text-slate-500">Códigos repetidos</div></div>
+                    <div class="rounded-xl bg-rose-50 dark:bg-rose-500/10 p-3"><div class="text-lg font-bold text-rose-600 dark:text-rose-400">${invalid}</div><div class="text-[10px] text-slate-500">Linhas incompletas</div></div>
+                </div>
+                <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+                    <div class="px-3 py-2 bg-slate-50 dark:bg-[#07090D] text-[11px] font-semibold text-slate-500">Prévia dos primeiros registros</div>
+                    <div class="max-h-36 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                        ${valid.slice(0, 8).map(row => `<div class="px-3 py-2 flex items-center justify-between gap-3 text-xs"><span class="truncate text-slate-700 dark:text-slate-200">${escapeHTML(row.name)}</span><span class="font-mono text-slate-500 shrink-0">${escapeHTML(row.code)}</span></div>`).join('') || '<div class="px-3 py-3 text-xs text-slate-400">Nenhuma linha válida encontrada.</div>'}
+                    </div>
+                </div>
+                ${duplicates ? '<p class="text-[11px] text-amber-600 dark:text-amber-400">Códigos já cadastrados ou repetidos no texto serão ignorados para evitar duplicidade.</p>' : ''}
+                ${invalid ? '<p class="text-[11px] text-rose-500">Linhas sem nome ou sem código serão ignoradas.</p>' : ''}
+            `;
+            importBtn.disabled = valid.length === 0;
+        };
+
+        window.importBulkParts = function() {
+            if (!bulkPartsReady.length) return;
+            const now = Date.now();
+            const newParts = bulkPartsReady.map((row, index) => ({
+                id: `pt_${now}_${index}_${Math.random().toString(36).slice(2, 7)}`,
+                name: row.name,
+                model: '',
+                codes: [{ code: row.code, label: 'Part Number' }],
+                notes: ''
+            }));
+            appData.parts = [...newParts.reverse(), ...appData.parts];
+            saveData();
+            renderAll();
+            closeBulkPartsModal();
+            showToast(`${newParts.length} peças cadastradas com sucesso!`);
         };
 
         // --- Deletion Confirmation ---
