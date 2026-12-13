@@ -96,6 +96,37 @@
             border: 1.5px dashed #1C69D4 !important;
         }
         .sortable-chosen { cursor: grabbing !important; }
+        /* Chat em tela cheia, com comportamento semelhante ao WhatsApp */
+        #section-chat.chat-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 45;
+            width: 100vw;
+            height: 100dvh;
+            min-height: 0;
+            padding: 0;
+            margin: 0;
+            background: #07090D;
+        }
+        #section-chat.chat-fullscreen > #chat-shell {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            max-height: 100dvh;
+            border: 0;
+            border-radius: 0;
+        }
+        #chat-messages-feed { overscroll-behavior: contain; }
+        @media (max-width: 767px) {
+            #section-chat.chat-fullscreen > #chat-shell { padding-bottom: env(safe-area-inset-bottom); }
+            #chat-messages-feed { padding: 1rem; }
+        }
+        .chat-unread-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9999px;
+            background: #E22718; color: #fff; font-size: 10px; line-height: 1;
+            font-weight: 800; box-shadow: 0 0 0 2px #0E121A;
+        }
     </style>
 </head>
 <body class="bg-[#F6F7F9] text-[#11141A] dark:bg-[#07090D] dark:text-[#F2F4F8] transition-colors duration-200 min-h-screen flex flex-col md:flex-row overflow-x-hidden antialiased selection:bg-[#1C69D4] selection:text-white">
@@ -289,6 +320,7 @@
                 <button onclick="setTab('chat')" data-tab="chat" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
                     <i data-lucide="messages-square" class="w-4 h-4 text-sky-400 shrink-0"></i>
                     <span>Chat</span>
+                    <span id="chat-unread-badge-desktop" class="chat-unread-badge hidden ml-auto">0</span>
                 </button>
             </nav>
         </div>
@@ -418,17 +450,23 @@
             </section>
 
             <!-- Section: Chat Interno -->
-            <section id="section-chat" class="hidden">
-                <div class="bg-white dark:bg-[#0E121A] border border-slate-200/90 dark:border-slate-800/90 rounded-2xl shadow-lg overflow-hidden flex flex-col h-[calc(100vh-8.5rem)] md:h-[calc(100vh-4rem)] min-h-[440px]">
+            <section id="section-chat" class="hidden chat-fullscreen">
+                <div id="chat-shell" class="bg-white dark:bg-[#0E121A] border border-slate-200/90 dark:border-slate-800/90 rounded-2xl shadow-lg overflow-hidden flex flex-col">
                     <div class="h-0.5 w-full m-stripe shrink-0"></div>
 
                     <!-- Chat Header -->
-                    <div class="px-5 py-3.5 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-3 shrink-0">
+                    <div class="px-3 sm:px-5 py-3 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-3 shrink-0 bg-white dark:bg-[#0E121A]">
                         <div class="flex items-center gap-2.5 min-w-0">
+                            <button type="button" onclick="setTab('all')" title="Voltar ao portal" class="p-2 -ml-1 rounded-xl text-slate-500 hover:text-[#1C69D4] hover:bg-slate-100 dark:hover:bg-[#161C27] transition shrink-0">
+                                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                            </button>
                             <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                            <h2 class="text-sm font-bold text-slate-900 dark:text-white truncate">Chat da Equipe</h2>
+                            <div class="min-w-0">
+                                <h2 class="text-sm font-bold text-slate-900 dark:text-white truncate">Chat da Equipe</h2>
+                                <p class="text-[10px] text-slate-400">Mensagens, fotos e PDFs</p>
+                            </div>
                         </div>
-                        <span class="text-[11px] font-medium text-slate-400">Mensagens, fotos e PDFs</span>
+                        <button type="button" onclick="enableChatNotifications()" id="chat-notification-enable" class="text-[11px] font-semibold text-[#1C69D4] hover:underline whitespace-nowrap">Ativar notificações</button>
                     </div>
 
                     <!-- Chat Messages Feed -->
@@ -511,7 +549,10 @@
             <span>Guias</span>
         </button>
         <button onclick="setTab('chat')" data-tab="chat" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-semibold transition">
-            <i data-lucide="messages-square" class="w-4 h-4 mb-0.5"></i>
+            <span class="relative inline-flex">
+                <i data-lucide="messages-square" class="w-4 h-4 mb-0.5"></i>
+                <span id="chat-unread-badge-mobile" class="chat-unread-badge hidden absolute -top-2 -right-3">0</span>
+            </span>
             <span>Chat</span>
         </button>
     </nav>
@@ -1222,6 +1263,8 @@
         let favoriteIds = new Set();
         let unsubscribeSharedData = null;
         let chatMessages = [];
+        let chatInitialSnapshotLoaded = false;
+        let chatLastReadAt = 0;
         let chatPendingAttachment = null; // { type: 'image' | 'pdf', dataUrl, fileName, fileSizeLabel }
 
         let currentTab = 'all';
@@ -1556,6 +1599,90 @@
             }
         }
 
+        // --- Notificações e mensagens não lidas do chat ---
+        function chatReadStorageKey() {
+            return `lucas-bmw-chat-read-${currentUser?.uid || 'guest'}`;
+        }
+
+        function updateChatUnreadBadge() {
+            const unread = currentTab === 'chat' ? 0 : chatMessages.filter(m =>
+                m.senderUid !== currentUser?.uid && Number(m.createdAtMs || 0) > chatLastReadAt
+            ).length;
+            ['chat-unread-badge-desktop', 'chat-unread-badge-mobile'].forEach(id => {
+                const badge = document.getElementById(id);
+                if (!badge) return;
+                badge.textContent = unread > 99 ? '99+' : String(unread);
+                badge.classList.toggle('hidden', unread === 0);
+            });
+            const enableBtn = document.getElementById('chat-notification-enable');
+            if (enableBtn && 'Notification' in window && Notification.permission === 'granted') {
+                enableBtn.textContent = 'Notificações ativadas';
+                enableBtn.disabled = true;
+                enableBtn.classList.add('opacity-50', 'cursor-default');
+            }
+        }
+
+        window.enableChatNotifications = async function() {
+            if (!('Notification' in window)) {
+                showToast('Este navegador não oferece notificações.', 'error');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                showToast('Notificações já estão ativadas.');
+                updateChatUnreadBadge();
+                return;
+            }
+            if (Notification.permission === 'denied') {
+                showToast('Permissão bloqueada. Altere nas configurações do navegador.', 'error');
+                return;
+            }
+            try {
+                const permission = await Notification.requestPermission();
+                updateChatUnreadBadge();
+                showToast(permission === 'granted' ? 'Notificações ativadas!' : 'Permissão de notificação não concedida.', permission === 'granted' ? 'success' : 'error');
+            } catch {
+                showToast('Não foi possível ativar as notificações.', 'error');
+            }
+        };
+
+        function markTeamChatAsRead() {
+            const latest = chatMessages.reduce((max, m) => Math.max(max, Number(m.createdAtMs || 0)), chatLastReadAt);
+            chatLastReadAt = Math.max(Date.now(), latest);
+            try { localStorage.setItem(chatReadStorageKey(), String(chatLastReadAt)); } catch {}
+            updateChatUnreadBadge();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                if (currentTab === 'chat') markTeamChatAsRead();
+                else updateChatUnreadBadge();
+            }
+        });
+
+        function notifyIncomingChatMessages(newMessages) {
+            const incoming = newMessages.filter(m => m.senderUid && m.senderUid !== currentUser?.uid);
+            if (!incoming.length) return;
+            if (currentTab === 'chat' && !document.hidden) {
+                markTeamChatAsRead();
+                return;
+            }
+            updateChatUnreadBadge();
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const latest = incoming[incoming.length - 1];
+                const count = incoming.length;
+                const notification = new Notification(count > 1 ? `${count} novas mensagens` : `Nova mensagem de ${latest.senderName || 'alguém da equipe'}`, {
+                    body: latest.text || (latest.image ? 'Enviou uma foto.' : latest.pdfName ? `Enviou ${latest.pdfName}.` : 'Você recebeu uma mensagem no chat.'),
+                    icon: document.getElementById('favicon-link')?.href || undefined,
+                    tag: 'lucas-bmw-team-chat'
+                });
+                notification.onclick = () => {
+                    window.focus();
+                    setTab('chat');
+                    notification.close();
+                };
+            }
+        }
+
         // --- Chat Interno da Equipe (Fotos + PDFs + Texto) ---
         function connectTeamChatFirestore() {
             if (!db) return;
@@ -1563,15 +1690,26 @@
             const chatQuery = query(chatColRef, orderBy('createdAtMs', 'asc'), limit(120));
 
             if (unsubscribeChat) unsubscribeChat();
+            chatInitialSnapshotLoaded = false;
+            try { chatLastReadAt = Number(localStorage.getItem(chatReadStorageKey()) || 0); } catch { chatLastReadAt = 0; }
             unsubscribeChat = onSnapshot(chatQuery, (snapshot) => {
                 const list = [];
                 snapshot.forEach((docSnap) => {
-                    list.push({
-                        id: docSnap.id,
-                        ...docSnap.data()
-                    });
+                    list.push({ id: docSnap.id, ...docSnap.data() });
                 });
+                const previousIds = new Set(chatMessages.map(m => m.id));
+                const newlyArrived = list.filter(m => !previousIds.has(m.id));
                 chatMessages = list;
+                if (!chatInitialSnapshotLoaded) {
+                    chatInitialSnapshotLoaded = true;
+                    if (!chatLastReadAt && list.length) {
+                        chatLastReadAt = Math.max(...list.map(m => Number(m.createdAtMs || 0)));
+                        try { localStorage.setItem(chatReadStorageKey(), String(chatLastReadAt)); } catch {}
+                    }
+                } else if (newlyArrived.length) {
+                    notifyIncomingChatMessages(newlyArrived);
+                }
+                updateChatUnreadBadge();
                 renderChatMessages();
             }, (err) => {
                 console.warn('Erro ao carregar chat:', err);
@@ -2237,10 +2375,17 @@
             renderAll();
 
             if (tab === 'chat') {
+                markTeamChatAsRead();
+                if ('Notification' in window && Notification.permission === 'default') {
+                    // Solicitação explícita pelo botão do cabeçalho evita pedir permissão sem contexto.
+                }
                 setTimeout(() => {
                     const feed = document.getElementById('chat-messages-feed');
                     if (feed) feed.scrollTop = feed.scrollHeight;
+                    updateChatUnreadBadge();
                 }, 50);
+            } else {
+                updateChatUnreadBadge();
             }
         };
 
