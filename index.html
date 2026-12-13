@@ -338,6 +338,7 @@
                     </button>
                 </div>
 
+                <button id="favorites-filter-btn" type="button" onclick="toggleFavoriteFilter()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 hover:text-amber-500 hover:border-amber-400 transition">☆ Favoritos</button>
                 <div class="grid grid-cols-4 sm:flex items-center gap-1.5 sm:gap-2">
                     <button onclick="openModal('part')" class="flex items-center justify-center gap-1.5 px-3 py-2 bg-[#1C69D4] hover:bg-[#0653B6] text-white rounded-xl text-xs font-semibold transition">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -1214,6 +1215,12 @@
         let appData = JSON.parse(JSON.stringify(emptyInitialData));
         let privateProcesses = [];
         let publicProcesses = [];
+        let publicParts = [];
+        let publicNotes = [];
+        let publicLogins = [];
+        let favoriteFilter = false;
+        let favoriteIds = new Set();
+        let unsubscribeSharedData = null;
         let chatMessages = [];
         let chatPendingAttachment = null; // { type: 'image' | 'pdf', dataUrl, fileName, fileSizeLabel }
 
@@ -1333,6 +1340,7 @@
             onAuthStateChanged(auth, async (user) => {
                 if (user) {
                     currentUser = user;
+                    loadFavorites();
                     updateUserProfileUI(user);
                     await connectUserFirestore(user.uid);
                     connectSharedProcessesFirestore();
@@ -1344,6 +1352,7 @@
                     publicProcesses = [];
                     chatMessages = [];
                     if (unsubscribeFirestore) { unsubscribeFirestore(); unsubscribeFirestore = null; }
+                    if (unsubscribeSharedData) { unsubscribeSharedData(); unsubscribeSharedData = null; }
                     if (unsubscribeSharedProcesses) { unsubscribeSharedProcesses(); unsubscribeSharedProcesses = null; }
                     if (unsubscribeChat) { unsubscribeChat(); unsubscribeChat = null; }
                     document.getElementById('auth-loading').classList.add('hidden');
@@ -1525,7 +1534,9 @@
                 service: item.service || 'Serviço',
                 url: item.url || '',
                 credentials: creds,
-                notes: item.notes || ''
+                notes: item.notes || '',
+                visibility: item.visibility === 'public' ? 'public' : 'private',
+                ownerUid: item.ownerUid || (currentUser?.uid || '')
             };
         }
 
@@ -1948,6 +1959,53 @@
             } catch {}
         }
 
+        // --- Catálogo compartilhado e visibilidade ---
+        const sharedCollectionName = { parts: 'shared_parts', notes: 'shared_notes', logins: 'shared_logins' };
+        function itemOwnerUid(id, list) { return list.find(x => x.id === id)?.ownerUid || currentUser?.uid || ''; }
+        async function saveSharedItem(kind, item) {
+            if (!db || !currentUser || !item?.id) return;
+            try {
+                await setDoc(doc(db, sharedCollectionName[kind], item.id), { ...item, visibility: 'public', ownerUid: item.ownerUid || currentUser.uid, ownerName: getCurrentUserDisplayName(), updatedAt: serverTimestamp() });
+            } catch (err) { console.error('Falha ao publicar item:', err); showToast('Não foi possível sincronizar o item público. Verifique as regras do Firebase.', 'error'); }
+        }
+        async function deleteSharedItem(kind, id) {
+            if (!db || !id) return;
+            try { await deleteDoc(doc(db, sharedCollectionName[kind], id)); }
+            catch (err) { console.error(err); showToast('Não foi possível excluir o item compartilhado.', 'error'); }
+        }
+        async function syncSharedVisibility(kind, item) {
+            if (item.visibility === 'public') await saveSharedItem(kind, item);
+            else await deleteSharedItem(kind, item.id);
+        }
+        function connectSharedWorkspaceData() {
+            if (!db) return;
+            if (unsubscribeSharedData) unsubscribeSharedData();
+            const kinds = ['parts', 'notes', 'logins'];
+            const unsubs = kinds.map(kind => onSnapshot(collection(db, sharedCollectionName[kind]), snap => {
+                const values = []; snap.forEach(d => values.push({ ...d.data(), id: d.id, visibility: 'public' }));
+                if (kind === 'parts') publicParts = values;
+                if (kind === 'notes') publicNotes = values;
+                if (kind === 'logins') publicLogins = values.map(normalizeLoginObject).map(x => ({ ...x, visibility: 'public' }));
+                const uid = currentUser?.uid;
+                appData.parts = publicParts.slice();
+                appData.notes = [...appData.notes.filter(x => x.visibility !== 'public' && x.ownerUid === uid), ...publicNotes];
+                appData.logins = [...appData.logins.filter(x => x.visibility !== 'public' && x.ownerUid === uid), ...publicLogins];
+                renderAll();
+            }, err => { console.warn('Erro ao carregar coleção compartilhada:', kind, err); showToast('Sem acesso aos dados públicos. Confira as regras do Firebase.', 'error'); }));
+            unsubscribeSharedData = () => unsubs.forEach(fn => fn());
+        }
+
+        // --- Favoritos pessoais ---
+        function favoriteStorageKey() { return `lucas_bmw_favorites_${currentUser?.uid || 'local'}`; }
+        function loadFavorites() { try { favoriteIds = new Set(JSON.parse(localStorage.getItem(favoriteStorageKey()) || '[]')); } catch { favoriteIds = new Set(); } }
+        function favoriteKey(kind, id) { return `${kind}:${id}`; }
+        function isFavorite(kind, id) { return favoriteIds.has(favoriteKey(kind, id)); }
+        function favoriteButtonIcon(kind, id) { return isFavorite(kind, id) ? '<i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>' : '<i data-lucide="star" class="w-3.5 h-3.5"></i>'; }
+        function persistFavorites() { localStorage.setItem(favoriteStorageKey(), JSON.stringify([...favoriteIds])); }
+        window.toggleFavorite = function(kind, id) { const key = favoriteKey(kind, id); favoriteIds.has(key) ? favoriteIds.delete(key) : favoriteIds.add(key); persistFavorites(); renderAll(); };
+        function removeFavorite(kind, id) { favoriteIds.delete(favoriteKey(kind, id)); persistFavorites(); }
+        window.toggleFavoriteFilter = function() { favoriteFilter = !favoriteFilter; const b = document.getElementById('favorites-filter-btn'); b.classList.toggle('bg-amber-100', favoriteFilter); b.classList.toggle('dark:bg-amber-500/10', favoriteFilter); b.classList.toggle('text-amber-600', favoriteFilter); b.textContent = favoriteFilter ? '★ Favoritos ativos' : '☆ Favoritos'; renderAll(); };
+
         // --- Dados Pessoais do Usuário ---
         async function connectUserFirestore(uid) {
             const userDocRef = doc(db, 'users', uid, 'workspace', 'data');
@@ -1971,9 +2029,13 @@
                     checkLegacyLocalStorage();
                 } else {
                     const data = initialSnap.data();
-                    appData.parts = Array.isArray(data.parts) ? data.parts : [];
-                    appData.notes = Array.isArray(data.notes) ? data.notes : [];
-                    appData.logins = Array.isArray(data.logins) ? data.logins.map(normalizeLoginObject) : [];
+                    appData.parts = [];
+                    appData.notes = (Array.isArray(data.notes) ? data.notes : []).map(n => ({ ...n, ownerUid: n.ownerUid || uid, visibility: n.visibility === 'public' ? 'public' : 'private' }));
+                    appData.logins = (Array.isArray(data.logins) ? data.logins : []).map(l => ({ ...normalizeLoginObject(l), ownerUid: l.ownerUid || uid, visibility: l.visibility === 'public' ? 'public' : 'private' }));
+                    const legacyParts = Array.isArray(data.parts) ? data.parts : [];
+                    legacyParts.forEach(part => saveSharedItem('parts', part));
+                    appData.notes.filter(n => n.visibility === 'public').forEach(n => saveSharedItem('notes', n));
+                    appData.logins.filter(l => l.visibility === 'public').forEach(l => saveSharedItem('logins', l));
                     privateProcesses = Array.isArray(data.processes)
                         ? data.processes.map(p => normalizeProcessObject({
                             ...p,
@@ -1984,19 +2046,25 @@
                     rebuildMergedProcesses();
                 }
                 renderAll();
+                if (initialSnap.exists() && ((initialSnap.data().parts || []).length || appData.notes.some(n => n.visibility === 'public') || appData.logins.some(l => l.visibility === 'public'))) saveData();
             } catch (e) {
                 showToast('Erro ao carregar dados.', 'error');
             }
 
+            connectSharedWorkspaceData();
             if (unsubscribeFirestore) unsubscribeFirestore();
             unsubscribeFirestore = onSnapshot(userDocRef, (snapshot) => {
                 if (!snapshot.exists()) return;
                 if (snapshot.metadata.hasPendingWrites) return;
                 isApplyingRemoteSnapshot = true;
                 const data = snapshot.data();
-                appData.parts = Array.isArray(data.parts) ? data.parts : [];
-                appData.notes = Array.isArray(data.notes) ? data.notes : [];
-                appData.logins = Array.isArray(data.logins) ? data.logins.map(normalizeLoginObject) : [];
+                appData.parts = publicParts.slice();
+                const privateNotes = (Array.isArray(data.notes) ? data.notes : []).map(n => ({ ...n, ownerUid: n.ownerUid || uid, visibility: n.visibility === 'public' ? 'public' : 'private' }));
+                const privateLogins = (Array.isArray(data.logins) ? data.logins : []).map(l => ({ ...normalizeLoginObject(l), ownerUid: l.ownerUid || uid, visibility: l.visibility === 'public' ? 'public' : 'private' }));
+                privateNotes.filter(n => n.visibility === 'public').forEach(n => saveSharedItem('notes', n));
+                privateLogins.filter(l => l.visibility === 'public').forEach(l => saveSharedItem('logins', l));
+                appData.notes = [...privateNotes.filter(n => n.visibility !== 'public'), ...publicNotes];
+                appData.logins = [...privateLogins.filter(l => l.visibility !== 'public'), ...publicLogins.map(normalizeLoginObject)];
                 if (Array.isArray(data.processes)) {
                     privateProcesses = data.processes.map(p => normalizeProcessObject({
                         ...p,
@@ -2042,8 +2110,9 @@
         window.confirmLocalMigration = function() {
             if (pendingLegacyData) {
                 appData.parts = pendingLegacyData.parts;
-                appData.notes = pendingLegacyData.notes;
-                appData.logins = pendingLegacyData.logins;
+                appData.parts.forEach(part => saveSharedItem('parts', part));
+                appData.notes = pendingLegacyData.notes.map(n => ({ ...n, ownerUid: currentUser?.uid || '', visibility: 'private' }));
+                appData.logins = pendingLegacyData.logins.map(l => ({ ...normalizeLoginObject(l), ownerUid: currentUser?.uid || '', visibility: 'private' }));
                 privateProcesses = pendingLegacyData.processes.map(p => ({
                     ...p,
                     visibility: 'private',
@@ -2088,9 +2157,9 @@
                 try {
                     const userDocRef = doc(db, 'users', currentUser.uid, 'workspace', 'data');
                     await setDoc(userDocRef, {
-                        parts: appData.parts,
-                        notes: appData.notes,
-                        logins: appData.logins,
+                        parts: [],
+                        notes: appData.notes.filter(x => x.visibility !== 'public'),
+                        logins: appData.logins.filter(x => x.visibility !== 'public'),
                         processes: privateProcesses,
                         updatedAt: serverTimestamp()
                     });
@@ -2289,13 +2358,13 @@
                     c.code.toLowerCase().replace(/\s+/g, '').includes(normalizedQuery) ||
                     (c.label && c.label.toLowerCase().includes(searchQuery))
                 );
-                return inName || inModel || inNotes || inCodes;
+                return (inName || inModel || inNotes || inCodes) && (!favoriteFilter || isFavorite('parts', pt.id));
             });
 
             const filteredNotes = appData.notes.filter(n => 
-                n.title.toLowerCase().includes(searchQuery) || 
+                (n.title.toLowerCase().includes(searchQuery) || 
                 n.content.toLowerCase().includes(searchQuery) || 
-                (n.tag && n.tag.toLowerCase().includes(searchQuery))
+                (n.tag && n.tag.toLowerCase().includes(searchQuery))) && (!favoriteFilter || isFavorite('notes', n.id))
             );
 
             const filteredLogins = appData.logins.filter(l => {
@@ -2303,21 +2372,27 @@
                     (c.username && c.username.toLowerCase().includes(searchQuery)) ||
                     (c.label && c.label.toLowerCase().includes(searchQuery))
                 );
-                return l.service.toLowerCase().includes(searchQuery) ||
+                return (l.service.toLowerCase().includes(searchQuery) ||
                     creds ||
-                    (l.notes && l.notes.toLowerCase().includes(searchQuery));
+                    (l.notes && l.notes.toLowerCase().includes(searchQuery))) && (!favoriteFilter || isFavorite('logins', l.id));
             });
 
             const filteredProcesses = appData.processes.filter(p => 
-                p.title.toLowerCase().includes(searchQuery) || 
+                (p.title.toLowerCase().includes(searchQuery) || 
                 (p.category && p.category.toLowerCase().includes(searchQuery)) ||
                 (p.description && p.description.toLowerCase().includes(searchQuery)) ||
                 p.steps.some(s => 
                     (s.title && s.title.toLowerCase().includes(searchQuery)) ||
                     (s.text && stripHtmlToPlainText(s.text).toLowerCase().includes(searchQuery)) ||
                     (s.tip && s.tip.toLowerCase().includes(searchQuery))
-                )
+                )) && (!favoriteFilter || isFavorite('processes', p.id))
             );
+
+            // Favoritos ficam sempre no topo; o filtro opcional mostra somente os marcados.
+            filteredParts.sort((a, b) => Number(isFavorite('parts', b.id)) - Number(isFavorite('parts', a.id)));
+            filteredNotes.sort((a, b) => Number(isFavorite('notes', b.id)) - Number(isFavorite('notes', a.id)));
+            filteredLogins.sort((a, b) => Number(isFavorite('logins', b.id)) - Number(isFavorite('logins', a.id)));
+            filteredProcesses.sort((a, b) => Number(isFavorite('processes', b.id)) - Number(isFavorite('processes', a.id)));
 
             const showParts = (currentTab === 'all' || currentTab === 'parts') && (!searchQuery || filteredParts.length > 0);
             const showNotes = (currentTab === 'all' || currentTab === 'notes') && (!searchQuery || filteredNotes.length > 0);
@@ -2363,7 +2438,11 @@
                             <span class="font-semibold text-[#1C69D4] dark:text-[#4D92F0]">
                                 ${part.model ? escapeHTML(part.model) : 'BMW'}
                             </span>
-                            ${extraCount > 0 ? `<span class="text-[11px] text-slate-400">+${extraCount} ${extraCount === 1 ? 'item' : 'itens'}</span>` : ''}
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] text-emerald-500">Público</span>
+                                <button type="button" onclick="event.stopPropagation(); toggleFavorite('parts','${part.id}')" class="text-amber-500" title="Favoritar">${favoriteButtonIcon('parts', part.id)}</button>
+                                ${extraCount > 0 ? `<span class="text-[11px] text-slate-400">+${extraCount} ${extraCount === 1 ? 'item' : 'itens'}</span>` : ''}
+                            </div>
                         </div>
 
                         <h3 class="font-bold text-base text-slate-900 dark:text-white group-hover:text-[#1C69D4] dark:group-hover:text-[#4D92F0] transition-colors leading-snug">
@@ -2639,6 +2718,7 @@
             const idx = appData.parts.findIndex(p => p.id === activePartDraft.id);
             if (idx !== -1) {
                 appData.parts[idx] = JSON.parse(JSON.stringify(activePartDraft));
+                saveSharedItem('parts', appData.parts[idx]);
                 saveData();
                 renderAll();
             }
@@ -2674,6 +2754,7 @@
                                 ${escapeHTML(note.tag || 'Nota')}
                             </span>
                             <div class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="toggleFavorite('notes','${note.id}')" class="p-1.5 text-amber-500 rounded-lg">${favoriteButtonIcon('notes', note.id)}</button>
                                 <button onclick="copyText('${escapeAttr(note.content)}', 'Copiado!')" class="p-1.5 text-slate-400 hover:text-[#1C69D4] rounded-lg">
                                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 </button>
@@ -2686,6 +2767,10 @@
                             </div>
                         </div>
                         <h3 class="font-bold text-base text-slate-900 dark:text-white leading-snug">${escapeHTML(note.title)}</h3>
+                        <div class="flex items-center gap-2 text-[10px]">
+                            <span class="${note.visibility === 'public' ? 'text-emerald-500' : 'text-slate-400'}">${note.visibility === 'public' ? 'Público' : 'Privado'}</span>
+                            ${note.url ? `<a href="${escapeAttr(note.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-[#1C69D4] hover:underline inline-flex items-center gap-1">Abrir link <i data-lucide="external-link" class="w-3 h-3"></i></a><button type="button" onclick="copyText('${escapeAttr(note.url)}','Link copiado!')" class="text-slate-400 hover:text-[#1C69D4]">Copiar link</button>` : ''}
+                        </div>
                         <p class="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">${escapeHTML(note.content)}</p>
                     </div>
                 </div>
@@ -2741,9 +2826,11 @@
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <h3 class="font-bold text-base text-slate-900 dark:text-white leading-tight truncate">${escapeHTML(item.service)}</h3>
+                                <span class="block text-[10px] ${item.visibility === 'public' ? 'text-emerald-500' : 'text-slate-400'}">${item.visibility === 'public' ? 'Público' : 'Privado'}</span>
                                 ${item.url ? `<a href="${escapeAttr(item.url)}" target="_blank" rel="noopener" class="text-xs font-medium text-[#1C69D4] hover:underline inline-flex items-center gap-1 mt-0.5">Abrir portal <i data-lucide="arrow-up-right" class="w-3 h-3"></i></a>` : ''}
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="toggleFavorite('logins','${item.id}')" class="p-1.5 text-amber-500 rounded-lg">${favoriteButtonIcon('logins', item.id)}</button>
                                 <button onclick="openModal('login', '${item.id}')" class="p-1.5 text-slate-400 hover:text-amber-500 rounded-lg">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 </button>
@@ -2790,6 +2877,9 @@
                             <div class="flex items-center gap-2 text-xs">
                                 <span class="font-semibold text-[#1C69D4] dark:text-[#4D92F0]">${escapeHTML(proc.category || 'Guia')}</span>
                                 ${isPublic ? `<span class="text-[11px] text-emerald-500 font-medium">• Público</span>` : ''}
+                            </div>
+                            <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
+                                <button onclick="toggleFavorite('processes','${proc.id}')" class="p-1.5 text-amber-500 rounded-lg" title="Favoritar">${favoriteButtonIcon('processes', proc.id)}</button>
                             </div>
                             ${canManage ? `
                             <div onclick="event.stopPropagation()" class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
@@ -3477,6 +3567,17 @@
         };
 
         // --- Modal Form Handling ---
+        function visibilityField(value = 'private', type = 'note') {
+            return `
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Visibilidade</label>
+                    <select id="f-visibility" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#07090D] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none">
+                        <option value="private" ${value === 'private' ? 'selected' : ''}>Privado — somente você</option>
+                        <option value="public" ${value === 'public' ? 'selected' : ''}>Público — toda a equipe</option>
+                    </select>
+                </div>`;
+        }
+
         window.openModal = function(type, id = null, autoAddCredential = false) {
             if (type === 'process') {
                 openProcessEditor(id);
@@ -3555,9 +3656,14 @@
                         </div>
                     </div>
                     <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Link / URL (opcional)</label>
+                        <input type="url" id="f-note-url" value="${item ? escapeAttr(item.url || '') : ''}" placeholder="https://..." class="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#07090D] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none">
+                    </div>
+                    <div>
                         <label class="block text-xs font-semibold text-slate-500 mb-1">Conteúdo *</label>
                         <textarea id="f-content" rows="4" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#07090D] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none">${item ? escapeHTML(item.content) : ''}</textarea>
                     </div>
+                    ${visibilityField(item?.visibility || 'private', 'note')}
                 `;
             } else if (type === 'login') {
                 titleEl.textContent = item ? 'Editar Login' : 'Novo Login';
@@ -3580,6 +3686,8 @@
                         <input type="url" id="f-url" value="${item ? escapeAttr(item.url || '') : ''}" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#07090D] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none">
                     </div>
 
+                    ${visibilityField(item?.visibility || 'private', 'login')}
+                    <div class="rounded-xl border border-amber-200 dark:border-amber-500/20 bg-amber-50 dark:bg-amber-500/10 p-3 text-[11px] text-amber-800 dark:text-amber-300">Atenção: ao publicar, usuários e senhas deste cadastro ficarão visíveis para toda a equipe com acesso ao portal.</div>
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-semibold text-slate-500">Credenciais</label>
@@ -3635,6 +3743,9 @@
                     tag: document.getElementById('f-tag').value.trim() || 'Geral',
                     color: document.getElementById('f-color').value,
                     content: document.getElementById('f-content').value.trim(),
+                    url: document.getElementById('f-note-url').value.trim(),
+                    visibility: document.getElementById('f-visibility').value,
+                    ownerUid: document.getElementById('f-visibility').value === 'public' ? itemOwnerUid(id, appData.notes) : (currentUser?.uid || ''),
                     updatedAt: new Date().toLocaleDateString('pt-BR')
                 };
 
@@ -3664,7 +3775,9 @@
                     service: document.getElementById('f-service').value.trim(),
                     url: document.getElementById('f-url').value.trim(),
                     credentials: cleanedCreds,
-                    notes: ''
+                    notes: '',
+                    visibility: document.getElementById('f-visibility').value,
+                    ownerUid: document.getElementById('f-visibility').value === 'public' ? itemOwnerUid(id, appData.logins) : (currentUser?.uid || '')
                 };
 
                 if (id) {
@@ -3675,6 +3788,10 @@
                 }
             }
 
+            if (type === 'part') { const latestPart = appData.parts[0]; if (latestPart) saveSharedItem('parts', latestPart); }
+            const savedCollection = type === 'note' ? appData.notes : type === 'login' ? appData.logins : appData.parts;
+            const savedItem = id ? savedCollection.find(x => x.id === id) : savedCollection[0];
+            if (type !== 'part' && savedItem) syncSharedVisibility(type === 'note' ? 'notes' : 'logins', savedItem);
             saveData();
             closeModal();
             renderAll();
@@ -3767,6 +3884,7 @@
                 notes: ''
             }));
             appData.parts = [...newParts.reverse(), ...appData.parts];
+            newParts.forEach(part => saveSharedItem('parts', part));
             saveData();
             renderAll();
             closeBulkPartsModal();
@@ -3790,7 +3908,12 @@
                         saveData();
                         renderAll();
                     } else {
-                        appData[deleteTarget.collectionName] = appData[deleteTarget.collectionName].filter(item => item.id !== deleteTarget.id);
+                        const col = deleteTarget.collectionName;
+                        const deleting = appData[col].find(item => item.id === deleteTarget.id);
+                        appData[col] = appData[col].filter(item => item.id !== deleteTarget.id);
+                        if (col === 'parts') deleteSharedItem('parts', deleteTarget.id);
+                        if ((col === 'notes' || col === 'logins') && deleting?.visibility === 'public') deleteSharedItem(col, deleteTarget.id);
+                        removeFavorite(col, deleteTarget.id);
                         saveData();
                         renderAll();
                     }
@@ -3834,8 +3957,11 @@
                     if (imported && Array.isArray(imported.notes) && Array.isArray(imported.logins) && Array.isArray(imported.processes)) {
                         if (!Array.isArray(imported.parts)) imported.parts = [];
                         appData.parts = imported.parts;
-                        appData.notes = imported.notes;
-                        appData.logins = imported.logins.map(normalizeLoginObject);
+                        appData.parts.forEach(part => saveSharedItem('parts', part));
+                        appData.notes = imported.notes.map(n => ({ ...n, ownerUid: n.ownerUid || currentUser?.uid || '', visibility: n.visibility === 'public' ? 'public' : 'private' }));
+                        appData.logins = imported.logins.map(l => ({ ...normalizeLoginObject(l), ownerUid: l.ownerUid || currentUser?.uid || '', visibility: l.visibility === 'public' ? 'public' : 'private' }));
+                        appData.notes.filter(n => n.visibility === 'public').forEach(n => saveSharedItem('notes', n));
+                        appData.logins.filter(l => l.visibility === 'public').forEach(l => saveSharedItem('logins', l));
 
                         privateProcesses = imported.processes
                             .filter(p => p.visibility !== 'public')
