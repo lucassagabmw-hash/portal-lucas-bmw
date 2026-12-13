@@ -2112,9 +2112,18 @@
             } catch (err) { console.error('Falha ao publicar item:', err); showToast('Não foi possível sincronizar o item público. Verifique as regras do Firebase.', 'error'); }
         }
         async function deleteSharedItem(kind, id) {
-            if (!db || !id) return;
-            try { await deleteDoc(doc(db, sharedCollectionName[kind], id)); }
-            catch (err) { console.error(err); showToast('Não foi possível excluir o item compartilhado.', 'error'); }
+            if (!db || !id || !sharedCollectionName[kind]) {
+                showToast('Não foi possível conectar ao Firebase para excluir este item.', 'error');
+                return false;
+            }
+            try {
+                await deleteDoc(doc(db, sharedCollectionName[kind], id));
+                return true;
+            } catch (err) {
+                console.error('Falha ao excluir item compartilhado:', kind, id, err);
+                showToast('Não foi possível excluir no Firebase. Verifique as regras de shared_parts e sua conexão.', 'error');
+                return false;
+            }
         }
         async function syncSharedVisibility(kind, item) {
             if (item.visibility === 'public') await saveSharedItem(kind, item);
@@ -4090,14 +4099,23 @@
                     } else {
                         const col = deleteTarget.collectionName;
                         const deleting = appData[col].find(item => item.id === deleteTarget.id);
+
+                        // Peças ficam na coleção compartilhada do Firebase.
+                        // Só removemos da interface depois que a exclusão na nuvem for confirmada.
+                        if (col === 'parts') {
+                            const deleted = await deleteSharedItem('parts', deleteTarget.id);
+                            if (!deleted) return;
+                        } else if ((col === 'notes' || col === 'logins') && deleting?.visibility === 'public') {
+                            const deleted = await deleteSharedItem(col, deleteTarget.id);
+                            if (!deleted) return;
+                        }
+
                         appData[col] = appData[col].filter(item => item.id !== deleteTarget.id);
-                        if (col === 'parts') deleteSharedItem('parts', deleteTarget.id);
-                        if ((col === 'notes' || col === 'logins') && deleting?.visibility === 'public') deleteSharedItem(col, deleteTarget.id);
                         removeFavorite(col, deleteTarget.id);
                         saveData();
                         renderAll();
                     }
-                    showToast('Excluído.');
+                    showToast('Excluído com sucesso.');
                 }
                 closeConfirmModal();
             };
