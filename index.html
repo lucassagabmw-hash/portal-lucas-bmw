@@ -672,6 +672,10 @@
                 </div>
 
                 <div id="part-edit-container" class="hidden space-y-5">
+                    <div id="part-edit-favorite-wrap" class="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#07090D] px-3 py-2">
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Acesso rápido aos favoritos</span>
+                        <button type="button" id="part-edit-favorite-btn" data-favorite-control="" onclick="toggleFavorite('parts', document.getElementById('detail-part-id').value)" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-600 hover:bg-amber-500/10 transition"></button>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Nome da Peça *</label>
@@ -791,6 +795,7 @@
                 <input type="hidden" id="editor-proc-id">
 
                 <div class="bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div id="editor-proc-favorite-wrap" class="hidden"></div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Título *</label>
@@ -2139,8 +2144,28 @@
         function favoriteKey(kind, id) { return `${kind}:${id}`; }
         function isFavorite(kind, id) { return favoriteIds.has(favoriteKey(kind, id)); }
         function favoriteButtonIcon(kind, id) { return isFavorite(kind, id) ? '<i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>' : '<i data-lucide="star" class="w-3.5 h-3.5"></i>'; }
+        function favoriteEditControl(kind, id) {
+            const active = isFavorite(kind, id);
+            return `<div class="flex items-center justify-between gap-3 rounded-xl border border-amber-200/70 dark:border-amber-500/20 bg-amber-50/60 dark:bg-amber-500/5 px-3 py-2.5">
+                <div><p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Favoritos</p><p class="text-[11px] text-slate-500 dark:text-slate-400">Marque para encontrar este item mais rápido.</p></div>
+                <button type="button" data-favorite-control="${favoriteKey(kind, id)}" onclick="toggleFavorite('${kind}','${id}')" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-600 hover:bg-amber-500/10 transition">${favoriteButtonIcon(kind, id)} <span>${active ? 'Favoritado' : 'Favoritar'}</span></button>
+            </div>`;
+        }
         function persistFavorites() { localStorage.setItem(favoriteStorageKey(), JSON.stringify([...favoriteIds])); }
-        window.toggleFavorite = function(kind, id) { const key = favoriteKey(kind, id); favoriteIds.has(key) ? favoriteIds.delete(key) : favoriteIds.add(key); persistFavorites(); renderAll(); };
+        window.toggleFavorite = function(kind, id) {
+            const key = favoriteKey(kind, id);
+            favoriteIds.has(key) ? favoriteIds.delete(key) : favoriteIds.add(key);
+            persistFavorites();
+            document.querySelectorAll('[data-favorite-control]').forEach(btn => {
+                if (btn.dataset.favoriteControl !== key) return;
+                const active = favoriteIds.has(key);
+                btn.innerHTML = `${favoriteButtonIcon(kind, id)} <span>${active ? 'Favoritado' : 'Favoritar'}</span>`;
+            });
+            // Evita reconstruir todos os cartões durante a edição. Só redesenha quando
+            // o filtro de favoritos está ativo, pois nesse caso a lista precisa mudar.
+            if (favoriteFilter) renderAll();
+            else lucide.createIcons();
+        };
         function removeFavorite(kind, id) { favoriteIds.delete(favoriteKey(kind, id)); persistFavorites(); }
         window.toggleFavoriteFilter = function() { favoriteFilter = !favoriteFilter; const b = document.getElementById('favorites-filter-btn'); b.classList.toggle('bg-amber-100', favoriteFilter); b.classList.toggle('dark:bg-amber-500/10', favoriteFilter); b.classList.toggle('text-amber-600', favoriteFilter); b.textContent = favoriteFilter ? '★ Favoritos ativos' : '☆ Favoritos'; renderAll(); };
 
@@ -2393,10 +2418,15 @@
             const searchInput = document.getElementById('global-search');
             const clearBtn = document.getElementById('clear-search');
 
+            let searchRenderFrame = 0;
             searchInput.addEventListener('input', (e) => {
                 searchQuery = e.target.value.toLowerCase().trim();
                 clearBtn.classList.toggle('hidden', !searchQuery);
-                renderAll();
+                if (searchRenderFrame) cancelAnimationFrame(searchRenderFrame);
+                searchRenderFrame = requestAnimationFrame(() => {
+                    searchRenderFrame = 0;
+                    renderAll();
+                });
             });
 
             document.getElementById('mobile-menu-btn').addEventListener('click', () => {
@@ -2425,10 +2455,17 @@
 
         // --- Drag & Drop (SortableJS) ---
         function initSortableGrids() {
-            sortableInstances.forEach(inst => inst.destroy());
-            sortableInstances = [];
-
-            if (typeof Sortable === 'undefined' || searchQuery !== '') return;
+            if (typeof Sortable === 'undefined') return;
+            if (searchQuery !== '') {
+                if (sortableInstances.length) {
+                    sortableInstances.forEach(inst => inst.destroy());
+                    sortableInstances = [];
+                }
+                return;
+            }
+            // As instâncias continuam válidas mesmo quando o conteúdo interno dos grids
+            // é atualizado. Recriá-las em todo renderAll deixava a interface mais pesada.
+            if (sortableInstances.length) return;
 
             const gridsConfig = [
                 { id: 'grid-parts', collection: 'parts' },
@@ -2533,12 +2570,6 @@
                 )) && (!favoriteFilter || isFavorite('processes', p.id))
             );
 
-            // Favoritos ficam sempre no topo; o filtro opcional mostra somente os marcados.
-            filteredParts.sort((a, b) => Number(isFavorite('parts', b.id)) - Number(isFavorite('parts', a.id)));
-            filteredNotes.sort((a, b) => Number(isFavorite('notes', b.id)) - Number(isFavorite('notes', a.id)));
-            filteredLogins.sort((a, b) => Number(isFavorite('logins', b.id)) - Number(isFavorite('logins', a.id)));
-            filteredProcesses.sort((a, b) => Number(isFavorite('processes', b.id)) - Number(isFavorite('processes', a.id)));
-
             const showParts = (currentTab === 'all' || currentTab === 'parts') && (!searchQuery || filteredParts.length > 0);
             const showNotes = (currentTab === 'all' || currentTab === 'notes') && (!searchQuery || filteredNotes.length > 0);
             const showLogins = (currentTab === 'all' || currentTab === 'logins') && (!searchQuery || filteredLogins.length > 0);
@@ -2585,7 +2616,6 @@
                             </span>
                             <div class="flex items-center gap-2">
                                 <span class="text-[10px] text-emerald-500">Público</span>
-                                <button type="button" onclick="event.stopPropagation(); toggleFavorite('parts','${part.id}')" class="text-amber-500" title="Favoritar">${favoriteButtonIcon('parts', part.id)}</button>
                                 ${extraCount > 0 ? `<span class="text-[11px] text-slate-400">+${extraCount} ${extraCount === 1 ? 'item' : 'itens'}</span>` : ''}
                             </div>
                         </div>
@@ -2695,6 +2725,11 @@
                 document.getElementById('detail-part-name').value = activePartDraft.name;
                 document.getElementById('detail-part-model').value = activePartDraft.model || '';
                 document.getElementById('detail-part-notes').value = activePartDraft.notes || '';
+                const partFavoriteBtn = document.getElementById('part-edit-favorite-btn');
+                if (partFavoriteBtn) {
+                    partFavoriteBtn.dataset.favoriteControl = favoriteKey('parts', activePartDraft.id);
+                    partFavoriteBtn.innerHTML = `${favoriteButtonIcon('parts', activePartDraft.id)} <span>${isFavorite('parts', activePartDraft.id) ? 'Favoritado' : 'Favoritar'}</span>`;
+                }
                 document.getElementById('new-code-number').value = '';
                 document.getElementById('new-code-label').value = '';
 
@@ -2899,7 +2934,6 @@
                                 ${escapeHTML(note.tag || 'Nota')}
                             </span>
                             <div class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button onclick="toggleFavorite('notes','${note.id}')" class="p-1.5 text-amber-500 rounded-lg">${favoriteButtonIcon('notes', note.id)}</button>
                                 <button onclick="copyText('${escapeAttr(note.content)}', 'Copiado!')" class="p-1.5 text-slate-400 hover:text-[#1C69D4] rounded-lg">
                                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 </button>
@@ -2975,7 +3009,6 @@
                                 ${item.url ? `<a href="${escapeAttr(item.url)}" target="_blank" rel="noopener" class="text-xs font-medium text-[#1C69D4] hover:underline inline-flex items-center gap-1 mt-0.5">Abrir portal <i data-lucide="arrow-up-right" class="w-3 h-3"></i></a>` : ''}
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="toggleFavorite('logins','${item.id}')" class="p-1.5 text-amber-500 rounded-lg">${favoriteButtonIcon('logins', item.id)}</button>
                                 <button onclick="openModal('login', '${item.id}')" class="p-1.5 text-slate-400 hover:text-amber-500 rounded-lg">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 </button>
@@ -3022,9 +3055,6 @@
                             <div class="flex items-center gap-2 text-xs">
                                 <span class="font-semibold text-[#1C69D4] dark:text-[#4D92F0]">${escapeHTML(proc.category || 'Guia')}</span>
                                 ${isPublic ? `<span class="text-[11px] text-emerald-500 font-medium">• Público</span>` : ''}
-                            </div>
-                            <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
-                                <button onclick="toggleFavorite('processes','${proc.id}')" class="p-1.5 text-amber-500 rounded-lg" title="Favoritar">${favoriteButtonIcon('processes', proc.id)}</button>
                             </div>
                             ${canManage ? `
                             <div onclick="event.stopPropagation()" class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
@@ -3246,6 +3276,9 @@
             document.getElementById('editor-proc-title').value = activeProcessDraft.title;
             document.getElementById('editor-proc-category').value = activeProcessDraft.category;
             document.getElementById('editor-proc-desc').value = activeProcessDraft.description;
+            const favoriteWrap = document.getElementById('editor-proc-favorite-wrap');
+            favoriteWrap.innerHTML = processId ? favoriteEditControl('processes', activeProcessDraft.id) : '';
+            favoriteWrap.classList.toggle('hidden', !processId);
 
             setEditorVisibility(activeProcessDraft.visibility);
             renderEditorSteps();
@@ -3809,6 +3842,7 @@
                         <textarea id="f-content" rows="4" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#07090D] border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none">${item ? escapeHTML(item.content) : ''}</textarea>
                     </div>
                     ${visibilityField(item?.visibility || 'private', 'note')}
+                    ${item ? favoriteEditControl('notes', item.id) : ''}
                 `;
             } else if (type === 'login') {
                 titleEl.textContent = item ? 'Editar Login' : 'Novo Login';
@@ -3832,6 +3866,7 @@
                     </div>
 
                     ${visibilityField(item?.visibility || 'private', 'login')}
+                    ${item ? favoriteEditControl('logins', item.id) : ''}
                     <div class="rounded-xl border border-amber-200 dark:border-amber-500/20 bg-amber-50 dark:bg-amber-500/10 p-3 text-[11px] text-amber-800 dark:text-amber-300">Atenção: ao publicar, usuários e senhas deste cadastro ficarão visíveis para toda a equipe com acesso ao portal.</div>
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
