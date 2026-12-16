@@ -992,6 +992,7 @@
             doc,
             getDoc,
             setDoc,
+            writeBatch,
             addDoc,
             deleteDoc,
             collection,
@@ -1089,7 +1090,9 @@
                     short_name: 'Lucas BMW',
                     description: 'Portal Técnico BMW Aftersales',
                     start_url: baseUrl,
-                    scope: './',
+                    // O manifesto é criado via blob:; o scope precisa ser uma URL absoluta
+                    // do diretório real do portal, não um caminho relativo ao blob.
+                    scope: new URL('./', window.location.href).href,
                     display: 'standalone',
                     orientation: 'portrait',
                     background_color: '#07090D',
@@ -1386,6 +1389,12 @@
             }
 
             onAuthStateChanged(auth, async (user) => {
+                // Encerra listeners da sessão anterior antes de conectar outra conta.
+                if (unsubscribeFirestore) { unsubscribeFirestore(); unsubscribeFirestore = null; }
+                if (unsubscribeSharedData) { unsubscribeSharedData(); unsubscribeSharedData = null; }
+                if (unsubscribeSharedProcesses) { unsubscribeSharedProcesses(); unsubscribeSharedProcesses = null; }
+                if (unsubscribeChat) { unsubscribeChat(); unsubscribeChat = null; }
+                clearTimeout(saveDebounceTimer);
                 if (user) {
                     currentUser = user;
                     loadFavorites();
@@ -2063,7 +2072,7 @@
         }
 
         async function savePublicProcessToCloud(procObj) {
-            if (!db || !currentUser) return;
+            if (!db || !currentUser) return false;
             setSyncIndicator('saving');
             try {
                 const docRef = doc(db, 'shared_processes', procObj.id);
@@ -2089,30 +2098,84 @@
                 };
                 await setDoc(docRef, payload);
                 setSyncIndicator('synced');
+                return true;
             } catch (err) {
+                console.error('Erro ao publicar guia:', err);
                 setSyncIndicator('error');
-                showToast('Erro ao publicar guia.', 'error');
+                showToast('Erro ao publicar guia. Verifique sua conexão e as permissões.', 'error');
+                return false;
             }
         }
 
         async function deletePublicProcessFromCloud(processId) {
-            if (!db) return;
+            if (!db || !processId) return false;
             try {
                 await deleteDoc(doc(db, 'shared_processes', processId));
-            } catch {}
+                return true;
+            } catch (err) {
+                console.error('Erro ao excluir guia público:', processId, err);
+                showToast(err?.code === 'permission-denied'
+                    ? 'Somente o criador do guia pode excluí-lo.'
+                    : 'Não foi possível excluir o guia por falha de conexão.', 'error');
+                return false;
+            }
         }
 
         // --- Catálogo compartilhado e visibilidade ---
         const sharedCollectionName = { parts: 'shared_parts', notes: 'shared_notes', logins: 'shared_logins' };
         function itemOwnerUid(id, list) { return list.find(x => x.id === id)?.ownerUid || currentUser?.uid || ''; }
-        async function saveSharedItem(kind, item) {
-            if (!db || !currentUser || !item?.id) return;
-            try {
-                await setDoc(doc(db, sharedCollectionName[kind], item.id), { ...item, visibility: 'public', ownerUid: item.ownerUid || currentUser.uid, ownerName: getCurrentUserDisplayName(), updatedAt: serverTimestamp() });
-            } catch (err) { console.error('Falha ao publicar item:', err); showToast('Não foi possível sincronizar o item público. Verifique as regras do Firebase.', 'error'); }
+
+        function buildSharedPayload(item) {
+            return {
+                ...item,
+                visibility: 'public',
+                ownerUid: item.ownerUid || currentUser.uid,
+                ownerName: item.ownerName || getCurrentUserDisplayName(),
+                updatedAt: serverTimestamp()
+            };
         }
+
+        async function saveSharedItem(kind, item) {
+            if (!db || !currentUser || !item?.id || !sharedCollectionName[kind]) return false;
+            try {
+                await setDoc(doc(db, sharedCollectionName[kind], item.id), buildSharedPayload(item));
+                return true;
+            } catch (err) {
+                console.error('Falha ao publicar item:', kind, item.id, err);
+                const reason = err?.code === 'permission-denied'
+                    ? 'O Firebase negou a permissão para salvar este registro.'
+                    : 'Falha de conexão ao salvar no Firebase. Tente novamente.';
+                showToast(reason, 'error');
+                return false;
+            }
+        }
+
+        // O Firestore aceita no máximo 500 operações por lote. Usamos 450 para manter margem.
+        async function saveSharedItemsBatch(kind, items) {
+            if (!db || !currentUser || !sharedCollectionName[kind]) return false;
+            const validItems = (Array.isArray(items) ? items : []).filter(item => item?.id);
+            try {
+                for (let i = 0; i < validItems.length; i += 450) {
+                    const batch = writeBatch(db);
+                    const chunk = validItems.slice(i, i + 450);
+                    chunk.forEach(item => {
+                        batch.set(doc(db, sharedCollectionName[kind], item.id), buildSharedPayload(item));
+                    });
+                    await batch.commit();
+                }
+                return true;
+            } catch (err) {
+                console.error(`Falha na gravação em lote (${kind}):`, err);
+                const reason = err?.code === 'permission-denied'
+                    ? 'O Firebase negou a permissão para importar os registros.'
+                    : 'A importação foi interrompida por uma falha de conexão. Confira os registros antes de repetir.';
+                showToast(reason, 'error');
+                return false;
+            }
+        }
+
         async function deleteSharedItem(kind, id) {
-            if (!db || !id || !sharedCollectionName[kind]) {
+            if (!db || !currentUser || !id || !sharedCollectionName[kind]) {
                 showToast('Não foi possível conectar ao Firebase para excluir este item.', 'error');
                 return false;
             }
@@ -2121,20 +2184,26 @@
                 return true;
             } catch (err) {
                 console.error('Falha ao excluir item compartilhado:', kind, id, err);
-                showToast('Não foi possível excluir no Firebase. Verifique as regras de shared_parts e sua conexão.', 'error');
+                const reason = err?.code === 'permission-denied'
+                    ? 'O Firebase negou a permissão para excluir este registro.'
+                    : 'Falha de conexão ao excluir. O registro foi mantido na tela.';
+                showToast(reason, 'error');
                 return false;
             }
         }
+
         async function syncSharedVisibility(kind, item) {
-            if (item.visibility === 'public') await saveSharedItem(kind, item);
-            else await deleteSharedItem(kind, item.id);
+            if (item.visibility === 'public') return await saveSharedItem(kind, item);
+            return await deleteSharedItem(kind, item.id);
         }
+
         function connectSharedWorkspaceData() {
             if (!db) return;
             if (unsubscribeSharedData) unsubscribeSharedData();
             const kinds = ['parts', 'notes', 'logins'];
             const unsubs = kinds.map(kind => onSnapshot(collection(db, sharedCollectionName[kind]), snap => {
-                const values = []; snap.forEach(d => values.push({ ...d.data(), id: d.id, visibility: 'public' }));
+                const values = [];
+                snap.forEach(d => values.push({ ...d.data(), id: d.id, visibility: 'public' }));
                 if (kind === 'parts') publicParts = values;
                 if (kind === 'notes') publicNotes = values;
                 if (kind === 'logins') publicLogins = values.map(normalizeLoginObject).map(x => ({ ...x, visibility: 'public' }));
@@ -2143,7 +2212,13 @@
                 appData.notes = [...appData.notes.filter(x => x.visibility !== 'public' && x.ownerUid === uid), ...publicNotes];
                 appData.logins = [...appData.logins.filter(x => x.visibility !== 'public' && x.ownerUid === uid), ...publicLogins];
                 renderAll();
-            }, err => { console.warn('Erro ao carregar coleção compartilhada:', kind, err); showToast('Sem acesso aos dados públicos. Confira as regras do Firebase.', 'error'); }));
+            }, err => {
+                console.error('Erro ao carregar coleção compartilhada:', kind, err);
+                setSyncIndicator('error');
+                showToast(err?.code === 'permission-denied'
+                    ? `Sem permissão para ler ${sharedCollectionName[kind]}. Confira as regras do Firebase.`
+                    : `Falha de conexão ao carregar ${sharedCollectionName[kind]}.`, 'error');
+            }));
             unsubscribeSharedData = () => unsubs.forEach(fn => fn());
         }
 
@@ -2205,9 +2280,14 @@
                     appData.notes = (Array.isArray(data.notes) ? data.notes : []).map(n => ({ ...n, ownerUid: n.ownerUid || uid, visibility: n.visibility === 'public' ? 'public' : 'private' }));
                     appData.logins = (Array.isArray(data.logins) ? data.logins : []).map(l => ({ ...normalizeLoginObject(l), ownerUid: l.ownerUid || uid, visibility: l.visibility === 'public' ? 'public' : 'private' }));
                     const legacyParts = Array.isArray(data.parts) ? data.parts : [];
-                    legacyParts.forEach(part => saveSharedItem('parts', part));
-                    appData.notes.filter(n => n.visibility === 'public').forEach(n => saveSharedItem('notes', n));
-                    appData.logins.filter(l => l.visibility === 'public').forEach(l => saveSharedItem('logins', l));
+                    const migrationResults = await Promise.all([
+                        saveSharedItemsBatch('parts', legacyParts),
+                        saveSharedItemsBatch('notes', appData.notes.filter(n => n.visibility === 'public')),
+                        saveSharedItemsBatch('logins', appData.logins.filter(l => l.visibility === 'public'))
+                    ]);
+                    if (migrationResults.some(ok => !ok)) {
+                        throw new Error('Não foi possível concluir a migração dos dados antigos.');
+                    }
                     privateProcesses = Array.isArray(data.processes)
                         ? data.processes.map(p => normalizeProcessObject({
                             ...p,
@@ -2233,8 +2313,8 @@
                 appData.parts = publicParts.slice();
                 const privateNotes = (Array.isArray(data.notes) ? data.notes : []).map(n => ({ ...n, ownerUid: n.ownerUid || uid, visibility: n.visibility === 'public' ? 'public' : 'private' }));
                 const privateLogins = (Array.isArray(data.logins) ? data.logins : []).map(l => ({ ...normalizeLoginObject(l), ownerUid: l.ownerUid || uid, visibility: l.visibility === 'public' ? 'public' : 'private' }));
-                privateNotes.filter(n => n.visibility === 'public').forEach(n => saveSharedItem('notes', n));
-                privateLogins.filter(l => l.visibility === 'public').forEach(l => saveSharedItem('logins', l));
+                // Não republicar dados dentro de onSnapshot: isso causava gravações repetidas
+                // e novos snapshots sem que o usuário tivesse alterado nada.
                 appData.notes = [...privateNotes.filter(n => n.visibility !== 'public'), ...publicNotes];
                 appData.logins = [...privateLogins.filter(l => l.visibility !== 'public'), ...publicLogins.map(normalizeLoginObject)];
                 if (Array.isArray(data.processes)) {
@@ -2279,22 +2359,24 @@
             document.getElementById('migrate-modal').classList.remove('flex');
         };
 
-        window.confirmLocalMigration = function() {
-            if (pendingLegacyData) {
-                appData.parts = pendingLegacyData.parts;
-                appData.parts.forEach(part => saveSharedItem('parts', part));
-                appData.notes = pendingLegacyData.notes.map(n => ({ ...n, ownerUid: currentUser?.uid || '', visibility: 'private' }));
-                appData.logins = pendingLegacyData.logins.map(l => ({ ...normalizeLoginObject(l), ownerUid: currentUser?.uid || '', visibility: 'private' }));
-                privateProcesses = pendingLegacyData.processes.map(p => ({
-                    ...p,
-                    visibility: 'private',
-                    ownerUid: currentUser?.uid || ''
-                }));
-                rebuildMergedProcesses();
-                saveData();
-                renderAll();
-                showToast('Dados importados!');
-            }
+        window.confirmLocalMigration = async function() {
+            if (!pendingLegacyData || !currentUser || !db) return;
+            const migration = pendingLegacyData;
+            const savedParts = await saveSharedItemsBatch('parts', migration.parts);
+            if (!savedParts) return;
+
+            appData.parts = migration.parts;
+            appData.notes = migration.notes.map(n => ({ ...n, ownerUid: currentUser.uid, visibility: 'private' }));
+            appData.logins = migration.logins.map(l => ({ ...normalizeLoginObject(l), ownerUid: currentUser.uid, visibility: 'private' }));
+            privateProcesses = migration.processes.map(p => ({
+                ...p,
+                visibility: 'private',
+                ownerUid: currentUser.uid
+            }));
+            rebuildMergedProcesses();
+            saveData();
+            renderAll();
+            showToast('Dados locais enviados para a nuvem!');
             dismissLocalMigration();
         };
 
@@ -2323,11 +2405,13 @@
         function saveData() {
             if (isApplyingRemoteSnapshot || !currentUser || !db) return;
 
+            const savingUid = currentUser.uid;
             setSyncIndicator('saving');
             clearTimeout(saveDebounceTimer);
             saveDebounceTimer = setTimeout(async () => {
+                if (!currentUser || currentUser.uid !== savingUid) return;
                 try {
-                    const userDocRef = doc(db, 'users', currentUser.uid, 'workspace', 'data');
+                    const userDocRef = doc(db, 'users', savingUid, 'workspace', 'data');
                     await setDoc(userDocRef, {
                         parts: [],
                         notes: appData.notes.filter(x => x.visibility !== 'public'),
@@ -3601,17 +3685,23 @@
             };
 
             if (isPublic) {
-                await savePublicProcessToCloud(finalProc);
+                const saved = await savePublicProcessToCloud(finalProc);
+                if (!saved) return;
                 privateProcesses = privateProcesses.filter(p => p.id !== finalProc.id);
                 saveData();
             } else {
+                // Só tenta excluir na nuvem quando existe uma versão pública deste guia.
+                const existingPublic = publicProcesses.find(p => p.id === finalProc.id);
+                if (existingPublic) {
+                    const deleted = await deletePublicProcessFromCloud(finalProc.id);
+                    if (!deleted) return;
+                }
                 const privIdx = privateProcesses.findIndex(p => p.id === finalProc.id);
                 if (privIdx !== -1) {
                     privateProcesses[privIdx] = finalProc;
                 } else {
                     privateProcesses.unshift(finalProc);
                 }
-                await deletePublicProcessFromCloud(finalProc.id);
                 saveData();
             }
 
@@ -4068,22 +4158,32 @@
             importBtn.disabled = valid.length === 0;
         };
 
-        window.importBulkParts = function() {
-            if (!bulkPartsReady.length) return;
+        window.importBulkParts = async function() {
+            if (!bulkPartsReady.length || !currentUser || !db) {
+                showToast('Entre na sua conta para cadastrar peças.', 'error');
+                return;
+            }
+            const importBtn = document.getElementById('bulk-parts-import-btn');
+            if (importBtn) { importBtn.disabled = true; importBtn.textContent = 'Salvando...'; }
             const now = Date.now();
             const newParts = bulkPartsReady.map((row, index) => ({
                 id: `pt_${now}_${index}_${Math.random().toString(36).slice(2, 7)}`,
                 name: row.name,
                 model: '',
                 codes: [{ code: row.code, label: 'Part Number' }],
-                notes: ''
+                notes: '',
+                ownerUid: currentUser.uid,
+                ownerName: getCurrentUserDisplayName()
             }));
-            appData.parts = [...newParts.reverse(), ...appData.parts];
-            newParts.forEach(part => saveSharedItem('parts', part));
-            saveData();
+            const saved = await saveSharedItemsBatch('parts', newParts);
+            if (!saved) {
+                if (importBtn) { importBtn.disabled = false; importBtn.textContent = 'Cadastrar peças'; }
+                return;
+            }
+            appData.parts = [...newParts.slice().reverse(), ...appData.parts];
             renderAll();
             closeBulkPartsModal();
-            showToast(`${newParts.length} peças cadastradas com sucesso!`);
+            showToast(`${newParts.length} peças cadastradas e confirmadas no Firebase!`);
         };
 
         // --- Deletion Confirmation ---
@@ -4096,8 +4196,17 @@
             document.getElementById('confirm-delete-btn').onclick = async () => {
                 if (deleteTarget) {
                     if (deleteTarget.collectionName === 'processes') {
-                        privateProcesses = privateProcesses.filter(p => p.id !== deleteTarget.id);
-                        await deletePublicProcessFromCloud(deleteTarget.id);
+                        const privateTarget = privateProcesses.find(p => p.id === deleteTarget.id);
+                        const publicTarget = publicProcesses.find(p => p.id === deleteTarget.id);
+                        if (privateTarget) {
+                            privateProcesses = privateProcesses.filter(p => p.id !== deleteTarget.id);
+                        } else if (publicTarget) {
+                            const deleted = await deletePublicProcessFromCloud(deleteTarget.id);
+                            if (!deleted) return;
+                        } else {
+                            closeConfirmModal();
+                            return;
+                        }
                         clearLocalStepProgress(deleteTarget.id);
                         rebuildMergedProcesses();
                         saveData();
@@ -4159,31 +4268,41 @@
                 try {
                     const imported = JSON.parse(e.target.result);
                     if (imported && Array.isArray(imported.notes) && Array.isArray(imported.logins) && Array.isArray(imported.processes)) {
-                        if (!Array.isArray(imported.parts)) imported.parts = [];
-                        appData.parts = imported.parts;
-                        appData.parts.forEach(part => saveSharedItem('parts', part));
-                        appData.notes = imported.notes.map(n => ({ ...n, ownerUid: n.ownerUid || currentUser?.uid || '', visibility: n.visibility === 'public' ? 'public' : 'private' }));
-                        appData.logins = imported.logins.map(l => ({ ...normalizeLoginObject(l), ownerUid: l.ownerUid || currentUser?.uid || '', visibility: l.visibility === 'public' ? 'public' : 'private' }));
-                        appData.notes.filter(n => n.visibility === 'public').forEach(n => saveSharedItem('notes', n));
-                        appData.logins.filter(l => l.visibility === 'public').forEach(l => saveSharedItem('logins', l));
+                        if (!currentUser || !db) throw new Error('Entre na sua conta antes de restaurar o backup.');
+                        const importedParts = Array.isArray(imported.parts) ? imported.parts : [];
+                        const importedNotes = imported.notes.map(n => ({ ...n, ownerUid: n.ownerUid || currentUser.uid, visibility: n.visibility === 'public' ? 'public' : 'private' }));
+                        const importedLogins = imported.logins.map(l => ({ ...normalizeLoginObject(l), ownerUid: l.ownerUid || currentUser.uid, visibility: l.visibility === 'public' ? 'public' : 'private' }));
 
-                        privateProcesses = imported.processes
+                        const batchResults = await Promise.all([
+                            saveSharedItemsBatch('parts', importedParts),
+                            saveSharedItemsBatch('notes', importedNotes.filter(n => n.visibility === 'public')),
+                            saveSharedItemsBatch('logins', importedLogins.filter(l => l.visibility === 'public'))
+                        ]);
+                        if (batchResults.some(ok => !ok)) throw new Error('Parte dos dados não foi gravada. O backup não foi marcado como restaurado.');
+
+                        const importedPrivateProcesses = imported.processes
                             .filter(p => p.visibility !== 'public')
-                            .map(p => normalizeProcessObject({ ...p, visibility: 'private', ownerUid: currentUser?.uid || '' }));
+                            .map(p => normalizeProcessObject({ ...p, visibility: 'private', ownerUid: currentUser.uid }));
 
                         for (const p of imported.processes.filter(p => p.visibility === 'public')) {
-                            await savePublicProcessToCloud(normalizeProcessObject({ ...p, visibility: 'public' }));
+                            const saved = await savePublicProcessToCloud(normalizeProcessObject({ ...p, visibility: 'public', ownerUid: p.ownerUid || currentUser.uid }));
+                            if (!saved) throw new Error('Não foi possível restaurar todos os guias públicos.');
                         }
 
+                        appData.parts = importedParts;
+                        appData.notes = importedNotes;
+                        appData.logins = importedLogins;
+                        privateProcesses = importedPrivateProcesses;
                         rebuildMergedProcesses();
                         saveData();
                         renderAll();
-                        showToast('Backup restaurado!');
+                        showToast('Backup restaurado e sincronizado!');
                     } else {
                         showToast('Arquivo inválido.', 'error');
                     }
-                } catch {
-                    showToast('Erro ao ler arquivo.', 'error');
+                } catch (err) {
+                    console.error('Erro ao restaurar backup:', err);
+                    showToast(err?.message || 'Erro ao ler ou restaurar o arquivo.', 'error');
                 }
                 event.target.value = '';
             };
