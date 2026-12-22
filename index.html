@@ -45,15 +45,14 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ==================== TELA DE LOGIN EXCLUSIVA BMW ==================== -->
+  <!-- ==================== TELA DE LOGIN FIREBASE (E-MAIL + SENHA) ==================== -->
   <div id="login-screen" class="fixed inset-0 z-[100] bmw-login-bg flex items-center justify-center p-4">
     <div class="w-full max-w-[440px]">
-      <!-- Card Principal -->
       <div class="bg-[#0D1117]/95 backdrop-blur-md border border-white/10 rounded-lg shadow-2xl overflow-hidden">
         <div class="bmw-accent-bar"></div>
         <div class="p-8 sm:p-9">
           <!-- Cabeçalho com Logo BMW -->
-          <div class="flex flex-col items-center text-center mb-8">
+          <div class="flex flex-col items-center text-center mb-7">
             <div class="p-3 rounded-full bg-white/5 border border-white/10 shadow-inner mb-4">
               <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="32" cy="32" r="30" fill="#0D1117" stroke="#FFFFFF" stroke-width="2.5"/>
@@ -66,26 +65,36 @@
               </svg>
             </div>
             <div class="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#60A5FA] mb-1.5">
-              Acesso Restrito &bull; Pós-Vendas
+              Acesso Privado &bull; Firebase E-mail
             </div>
             <h1 class="text-2xl font-bold tracking-tight text-white">BMW Parts Control</h1>
             <p class="text-xs text-slate-400 mt-1">Saga BMW Goiânia &mdash; Gestão de Pedidos &amp; IDS</p>
           </div>
 
-          <!-- Formulário de Login -->
-          <form onsubmit="handleLogin(event)" class="space-y-4">
+          <!-- Abas: Entrar com E-mail | Criar Conta com E-mail -->
+          <div class="grid grid-cols-2 bg-[#161B22] p-1 rounded-md border border-white/10 mb-5 text-xs font-semibold">
+            <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2 rounded text-white bg-[#1C69D4] transition cursor-pointer">
+              Entrar
+            </button>
+            <button type="button" id="auth-tab-signup" onclick="switchAuthMode('signup')" class="py-2 rounded text-slate-400 hover:text-white transition cursor-pointer">
+              Criar Login
+            </button>
+          </div>
+
+          <!-- Formulário de Login / Cadastro por E-mail e Senha -->
+          <form onsubmit="handleEmailAuth(event)" class="space-y-4">
             <div>
-              <label for="login-user" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                Usuário
+              <label for="login-email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                E-mail
               </label>
               <div class="relative">
-                <i data-lucide="user" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 <input
-                  type="text"
-                  id="login-user"
+                  type="email"
+                  id="login-email"
                   required
-                  autocomplete="username"
-                  placeholder="Digite seu usuário"
+                  autocomplete="email"
+                  placeholder="seu.email@exemplo.com"
                   class="w-full bg-[#161B22] border border-white/15 rounded-md pl-10 pr-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#1C69D4] focus:ring-1 focus:ring-[#1C69D4] transition"
                 />
               </div>
@@ -101,8 +110,9 @@
                   type="password"
                   id="login-pass"
                   required
+                  minlength="6"
                   autocomplete="current-password"
-                  placeholder="Digite sua senha"
+                  placeholder="Mínimo 6 caracteres"
                   class="w-full bg-[#161B22] border border-white/15 rounded-md pl-10 pr-10 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#1C69D4] focus:ring-1 focus:ring-[#1C69D4] transition"
                 />
                 <button
@@ -116,24 +126,33 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-0.5">
-              <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
-                <input type="checkbox" id="login-remember" class="accent-[#1C69D4] rounded" />
-                Manter conectado neste navegador
+            <div class="flex items-center justify-between pt-0.5 text-xs">
+              <label class="flex items-center gap-2 text-slate-400 cursor-pointer select-none">
+                <input type="checkbox" id="login-remember" checked class="accent-[#1C69D4] rounded" />
+                Manter conectado neste dispositivo
               </label>
+              <button type="button" onclick="handleResetPassword()" class="text-[#60A5FA] hover:underline cursor-pointer">
+                Esqueci a senha
+              </button>
             </div>
 
-            <div id="login-error" class="hidden bg-red-950/70 border border-red-500/40 text-red-200 text-xs rounded-md px-3.5 py-2.5 flex items-center gap-2">
-              <i data-lucide="alert-circle" class="w-4 h-4 text-red-400 shrink-0"></i>
-              <span>Usuário ou senha incorretos. Tente novamente.</span>
+            <div id="login-error" class="hidden bg-red-950/70 border border-red-500/40 text-red-200 text-xs rounded-md px-3.5 py-2.5 flex items-start gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i>
+              <span id="login-error-text">Erro ao autenticar.</span>
+            </div>
+
+            <div id="login-info" class="hidden bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 text-xs rounded-md px-3.5 py-2.5 flex items-start gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+              <span id="login-info-text"></span>
             </div>
 
             <button
               type="submit"
+              id="auth-submit-btn"
               class="w-full bg-[#1C69D4] hover:bg-[#1553AA] text-white text-sm font-semibold py-2.5 rounded-md shadow-lg shadow-[#1C69D4]/20 flex items-center justify-center gap-2 transition cursor-pointer mt-2"
             >
               <i data-lucide="shield-check" class="w-4 h-4"></i>
-              Entrar no Sistema
+              <span id="auth-submit-label">Entrar com E-mail</span>
             </button>
           </form>
         </div>
@@ -141,13 +160,13 @@
         <!-- Rodapé Institucional -->
         <div class="bg-[#090C10] border-t border-white/10 px-8 py-3.5 flex items-center justify-between text-[10px] text-slate-500 uppercase tracking-widest">
           <span>Sheer Driving Pleasure</span>
-          <span class="font-mono">v6.0</span>
+          <span class="font-mono">v7.0 &bull; pedidosbmw-5f64a</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== APLICAÇÃO PRINCIPAL (PROTEGIDA) ==================== -->
+  <!-- ==================== APLICAÇÃO PRINCIPAL (PRIVADA) ==================== -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col">
 
     <!-- TOP BAR -->
@@ -168,7 +187,7 @@
               <span class="font-bold tracking-tight text-[15px] text-white">BMW Parts Control</span>
               <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/10 text-slate-300 border border-white/10">Pós-Vendas</span>
             </div>
-            <p class="text-[11px] text-slate-400">Saga BMW Goiânia</p>
+            <p id="header-user-email" class="text-[11px] text-slate-400 truncate max-w-[200px]">Saga BMW Goiânia</p>
           </div>
         </div>
 
@@ -193,7 +212,7 @@
           <button onclick="openNewOrderModal()" class="bg-[#1C69D4] hover:bg-[#1553AA] text-white text-xs font-semibold px-3.5 py-2 rounded flex items-center gap-1.5 transition cursor-pointer">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Pedido
           </button>
-          <button onclick="handleLogout()" title="Sair / Bloquear sistema" class="bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-medium px-2.5 py-2 rounded flex items-center gap-1.5 transition cursor-pointer">
+          <button onclick="handleLogout()" title="Sair da conta" class="bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-medium px-2.5 py-2 rounded flex items-center gap-1.5 transition cursor-pointer">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Sair</span>
           </button>
@@ -495,16 +514,43 @@
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none"></div>
 
-  <script>
-    // ==================== CONFIGURAÇÃO DE LOGIN ====================
-    // Altere seu usuário e senha aqui quando quiser:
-    const AUTH_USER = "lucas";
-    const AUTH_PASS = "bmw2026";
-    const AUTH_SESSION_KEY = "bmw_parts_auth_session_v6";
-    const AUTH_REMEMBER_KEY = "bmw_parts_auth_remember_v6";
+  <!-- Firebase SDK (Compatível com script único em arquivo HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
 
-    // ==================== ARMAZENAMENTO ZERADO (DO ZERO) ====================
-    const STORAGE_KEY = "bmw_parts_control_v6";
+  <script>
+    // ==================== CONFIGURAÇÃO DO FIREBASE ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCiBxCxerk0WLJv5beqkKFHPnuHwhAE0Qk",
+      authDomain: "pedidosbmw-5f64a.firebaseapp.com",
+      projectId: "pedidosbmw-5f64a",
+      storageBucket: "pedidosbmw-5f64a.firebasestorage.app",
+      messagingSenderId: "379052158915",
+      appId: "1:379052158915:web:b815ec726dad9eee64d776",
+      measurementId: "G-1N33750NHH"
+    };
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let analytics = null;
+    let currentUser = null;
+    let unsubscribeOrders = null;
+    let authMode = "login"; // "login" | "signup"
+
+    // Lista inicial SEMPRE ZERADA (sem pedidos pré-colocados)
+    function getSeedOrders() {
+      return [];
+    }
+
+    let state = {
+      orders: [],
+      modalOv: null,
+      activeTab: "dashboard",
+      completedStage: "ALL"
+    };
 
     function getTodayIso() {
       const now = new Date();
@@ -512,78 +558,6 @@
     }
 
     const TODAY_ISO = getTodayIso();
-
-    function isAuthenticated() {
-      return sessionStorage.getItem(AUTH_SESSION_KEY) === "1" || localStorage.getItem(AUTH_REMEMBER_KEY) === "1";
-    }
-
-    function applyAuthUI() {
-      const loginScreen = document.getElementById("login-screen");
-      const appShell = document.getElementById("app-shell");
-      if (isAuthenticated()) {
-        loginScreen.classList.add("hidden");
-        appShell.classList.remove("hidden");
-        renderAll();
-      } else {
-        appShell.classList.add("hidden");
-        loginScreen.classList.remove("hidden");
-        setTimeout(() => document.getElementById("login-user")?.focus(), 50);
-      }
-      lucide.createIcons();
-    }
-
-    function togglePasswordVisibility() {
-      const input = document.getElementById("login-pass");
-      const icon = document.getElementById("login-eye-icon");
-      if (!input || !icon) return;
-      const isPass = input.type === "password";
-      input.type = isPass ? "text" : "password";
-      icon.setAttribute("data-lucide", isPass ? "eye-off" : "eye");
-      lucide.createIcons();
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const user = (document.getElementById("login-user").value || "").trim().toLowerCase();
-      const pass = document.getElementById("login-pass").value || "";
-      const remember = document.getElementById("login-remember").checked;
-      const errBox = document.getElementById("login-error");
-
-      if (user === AUTH_USER.toLowerCase() && pass === AUTH_PASS) {
-        errBox.classList.add("hidden");
-        sessionStorage.setItem(AUTH_SESSION_KEY, "1");
-        if (remember) {
-          localStorage.setItem(AUTH_REMEMBER_KEY, "1");
-        } else {
-          localStorage.removeItem(AUTH_REMEMBER_KEY);
-        }
-        document.getElementById("login-pass").value = "";
-        applyAuthUI();
-        showToast("Acesso autorizado. Bem-vindo ao BMW Parts Control.", "success");
-      } else {
-        errBox.classList.remove("hidden");
-        document.getElementById("login-pass").value = "";
-        document.getElementById("login-pass").focus();
-      }
-    }
-
-    function handleLogout() {
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
-      localStorage.removeItem(AUTH_REMEMBER_KEY);
-      applyAuthUI();
-      showToast("Sistema bloqueado.", "info");
-    }
-
-    function getCurrentTimestampLabel() {
-      const now = new Date();
-      const dd = String(now.getDate()).padStart(2, "0");
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const yyyy = now.getFullYear();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const min = String(now.getMinutes()).padStart(2, "0");
-      const ss = String(now.getSeconds()).padStart(2, "0");
-      return `${dd}/${mm}/${yyyy} às ${hh}:${min}:${ss}`;
-    }
 
     function showToast(msg, type = "info") {
       const box = document.getElementById("toast-container");
@@ -597,6 +571,205 @@
       el.textContent = msg;
       box.appendChild(el);
       setTimeout(() => el.remove(), 3200);
+    }
+
+    function setAuthError(msg) {
+      const box = document.getElementById("login-error");
+      const info = document.getElementById("login-info");
+      info.classList.add("hidden");
+      if (!msg) {
+        box.classList.add("hidden");
+        return;
+      }
+      document.getElementById("login-error-text").textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function setAuthInfo(msg) {
+      const box = document.getElementById("login-info");
+      const err = document.getElementById("login-error");
+      err.classList.add("hidden");
+      if (!msg) {
+        box.classList.add("hidden");
+        return;
+      }
+      document.getElementById("login-info-text").textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      setAuthError("");
+      setAuthInfo("");
+      const btnLogin = document.getElementById("auth-tab-login");
+      const btnSignup = document.getElementById("auth-tab-signup");
+      const submitLabel = document.getElementById("auth-submit-label");
+      const passInput = document.getElementById("login-pass");
+
+      if (mode === "signup") {
+        btnSignup.className = "py-2 rounded text-white bg-[#1C69D4] transition cursor-pointer";
+        btnLogin.className = "py-2 rounded text-slate-400 hover:text-white transition cursor-pointer";
+        submitLabel.textContent = "Criar Conta com E-mail";
+        passInput.setAttribute("autocomplete", "new-password");
+      } else {
+        btnLogin.className = "py-2 rounded text-white bg-[#1C69D4] transition cursor-pointer";
+        btnSignup.className = "py-2 rounded text-slate-400 hover:text-white transition cursor-pointer";
+        submitLabel.textContent = "Entrar com E-mail";
+        passInput.setAttribute("autocomplete", "current-password");
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById("login-pass");
+      const icon = document.getElementById("login-eye-icon");
+      if (!input || !icon) return;
+      const isPass = input.type === "password";
+      input.type = isPass ? "text" : "password";
+      icon.setAttribute("data-lucide", isPass ? "eye-off" : "eye");
+      lucide.createIcons();
+    }
+
+    function mapFirebaseAuthError(err) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password") {
+        return "E-mail ou senha inválidos.";
+      }
+      if (code === "auth/email-already-in-use") {
+        return "Este e-mail já possui conta cadastrada. Vá em 'Entrar'.";
+      }
+      if (code === "auth/weak-password") {
+        return "A senha deve ter pelo menos 6 caracteres.";
+      }
+      if (code === "auth/invalid-email") {
+        return "Digite um endereço de e-mail válido.";
+      }
+      if (code === "auth/too-many-requests") {
+        return "Muitas tentativas. Aguarde um instante e tente novamente.";
+      }
+      return err?.message || "Erro na autenticação com o Firebase.";
+    }
+
+    async function handleEmailAuth(e) {
+      e.preventDefault();
+      setAuthError("");
+      setAuthInfo("");
+
+      const email = (document.getElementById("login-email").value || "").trim();
+      const pass = document.getElementById("login-pass").value || "";
+      const remember = document.getElementById("login-remember").checked;
+      const submitBtn = document.getElementById("auth-submit-btn");
+
+      submitBtn.disabled = true;
+      try {
+        const persistence = remember
+          ? firebase.auth.Auth.Persistence.LOCAL
+          : firebase.auth.Auth.Persistence.SESSION;
+        await auth.setPersistence(persistence);
+
+        if (authMode === "signup") {
+          await auth.createUserWithEmailAndPassword(email, pass);
+          showToast("Conta criada com sucesso!", "success");
+        } else {
+          await auth.signInWithEmailAndPassword(email, pass);
+          showToast("Login realizado com sucesso!", "success");
+        }
+        document.getElementById("login-pass").value = "";
+      } catch (err) {
+        setAuthError(mapFirebaseAuthError(err));
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function handleResetPassword() {
+      setAuthError("");
+      setAuthInfo("");
+      const email = (document.getElementById("login-email").value || "").trim();
+      if (!email) {
+        setAuthError("Digite seu e-mail acima para enviar o link de redefinição de senha.");
+        document.getElementById("login-email").focus();
+        return;
+      }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        setAuthInfo(`Enviamos um link de redefinição de senha para ${email}.`);
+      } catch (err) {
+        setAuthError(mapFirebaseAuthError(err));
+      }
+    }
+
+    async function handleLogout() {
+      if (unsubscribeOrders) {
+        unsubscribeOrders();
+        unsubscribeOrders = null;
+      }
+      state.orders = [];
+      closeOrderModal();
+      closeNewOrderModal();
+      if (auth && currentUser) {
+        await auth.signOut();
+      }
+      showToast("Você saiu da conta.", "info");
+    }
+
+    // ==================== PERSISTÊNCIA NO FIRESTORE (PRIVADA POR USUÁRIO) ====================
+    function getUserOrdersCollection() {
+      if (!db || !currentUser) return null;
+      return db.collection("users").doc(currentUser.uid).collection("orders");
+    }
+
+    function startOrdersListener() {
+      if (unsubscribeOrders) {
+        unsubscribeOrders();
+        unsubscribeOrders = null;
+      }
+      const col = getUserOrdersCollection();
+      if (!col) return;
+
+      unsubscribeOrders = col.orderBy("createdAtTs", "desc").onSnapshot(
+        snapshot => {
+          const list = [];
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            list.push({ ...data, ov: data.ov || doc.id });
+          });
+          state.orders = list;
+          renderAll();
+        },
+        err => {
+          console.error("Erro no Firestore:", err);
+          showToast("Erro ao sincronizar pedidos com o Firebase.", "error");
+        }
+      );
+    }
+
+    async function persistOrder(order) {
+      const col = getUserOrdersCollection();
+      if (!col || !order?.ov) return;
+      const payload = {
+        ...order,
+        createdAtTs: order.createdAtTs || Date.now(),
+        updatedAtTs: Date.now()
+      };
+      await col.doc(String(order.ov)).set(payload, { merge: true });
+    }
+
+    async function removeOrderFromCloud(ov) {
+      const col = getUserOrdersCollection();
+      if (!col || !ov) return;
+      await col.doc(String(ov)).delete();
+    }
+
+    // ==================== DATAS & REGRAS DE NEGÓCIO ====================
+    function getCurrentTimestampLabel() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      return `${dd}/${mm}/${yyyy} às ${hh}:${min}:${ss}`;
     }
 
     function parseIsoDate(iso) {
@@ -623,34 +796,8 @@
       return Math.round((parseIsoDate(toIso) - parseIsoDate(fromIso)) / 86400000);
     }
 
-    // Lista inicial completamente ZERADA
-    function getSeedOrders() {
-      return [];
-    }
-
-    let state = {
-      orders: loadOrders(),
-      modalOv: null,
-      activeTab: "dashboard",
-      completedStage: "ALL"
-    };
-
-    function loadOrders() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      const seed = getSeedOrders();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-      return seed;
-    }
-
-    function saveOrders() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders));
-    }
-
     function hasImportOrIdsParts(order) {
-      return Boolean(order.currentIdsNumber) || order.parts.some(p => p.origin !== "BRASIL" || p.unrestrictedStock === 0);
+      return Boolean(order.currentIdsNumber) || (order.parts || []).some(p => p.origin !== "BRASIL" || p.unrestrictedStock === 0);
     }
 
     function getIdsGoianiaForecast(isoDate) {
@@ -659,11 +806,12 @@
     }
 
     function evaluateOrder(order) {
-      const totalParts = order.parts.reduce((s, p) => s + Number(p.quantity || 1), 0);
-      const billedQty = order.parts.filter(p => p.billed || p.fatDate).reduce((s, p) => s + Number(p.quantity || 1), 0);
-      const receivedQty = order.parts.reduce((s, p) => s + Number(p.receivedQuantity || (p.receivedAt ? p.quantity : 0)), 0);
-      const pendingParts = order.parts.filter(p => (p.receivedQuantity || (p.receivedAt ? p.quantity : 0)) < p.quantity);
-      const unbilledParts = order.parts.filter(p => !(p.billed || p.fatDate));
+      const parts = order.parts || [];
+      const totalParts = parts.reduce((s, p) => s + Number(p.quantity || 1), 0);
+      const billedQty = parts.filter(p => p.billed || p.fatDate).reduce((s, p) => s + Number(p.quantity || 1), 0);
+      const receivedQty = parts.reduce((s, p) => s + Number(p.receivedQuantity || (p.receivedAt ? p.quantity : 0)), 0);
+      const pendingParts = parts.filter(p => (p.receivedQuantity || (p.receivedAt ? p.quantity : 0)) < p.quantity);
+      const unbilledParts = parts.filter(p => !(p.billed || p.fatDate));
       const hasUnbilledIdsEligible = unbilledParts.some(p => p.origin !== "BRASIL" || p.unrestrictedStock === 0 || Boolean(order.currentIdsNumber));
       const showIdsSection = hasImportOrIdsParts(order);
       const isCompleted = totalParts > 0 && receivedQty >= totalParts;
@@ -716,7 +864,7 @@
       } else if (order.currentIdsNumber) {
         const obsLower = (order.observation || "").toLowerCase();
         const isWaitingIdsBilling = obsLower.includes("aguardando faturamento");
-        const hasForecast = order.parts.some(p => p.estimatedArrivalDate) || Boolean(order.manualForecast);
+        const hasForecast = parts.some(p => p.estimatedArrivalDate) || Boolean(order.manualForecast);
         if (isWaitingIdsBilling) {
           code = "IDS_AGUARDANDO_FATURAMENTO";
           actionLabel = "Aguardando faturamento (IDS)";
@@ -761,7 +909,7 @@
       else if (daysUntilArrival !== null) arrivalSortKey = daysUntilArrival;
       else arrivalSortKey = 900000;
 
-      const lastReceivedDate = order.parts.map(p => p.receivedAt).filter(Boolean).sort().pop() || TODAY_ISO;
+      const lastReceivedDate = parts.map(p => p.receivedAt).filter(Boolean).sort().pop() || TODAY_ISO;
       const postArrivalStage = order.postArrivalStage || "NO_ESTOQUE";
 
       return {
@@ -772,6 +920,7 @@
       };
     }
 
+    // ==================== NAVEGAÇÃO & RENDERIZAÇÃO ====================
     function setTab(tabName) {
       state.activeTab = tabName;
       ["dashboard", "completed", "reports"].forEach(t => {
@@ -815,6 +964,8 @@
     function renderAll() {
       const todayEl = document.getElementById("header-today-label");
       if (todayEl) todayEl.textContent = formatBrDate(TODAY_ISO);
+      const userEl = document.getElementById("header-user-email");
+      if (userEl) userEl.textContent = currentUser?.email ? `${currentUser.email} • Saga BMW Goiânia` : "Saga BMW Goiânia";
       populateDropdownFilters();
       updateCompletedBadge();
       renderPriorityTable();
@@ -895,7 +1046,7 @@
                  <i data-lucide="package" class="w-5 h-5 text-slate-400"></i>
                </div>
                <div class="text-sm font-semibold text-slate-700">Nenhum pedido cadastrado ainda</div>
-               <div class="text-xs text-slate-500">Clique em <strong>Novo Pedido</strong> para começar do zero.</div>
+               <div class="text-xs text-slate-500">Clique em <strong>Novo Pedido</strong> para adicionar o primeiro.</div>
              </div>`
           : `<div class="py-10 text-center text-slate-400 text-sm">Nenhum pedido encontrado com os filtros atuais.</div>`;
         tbody.innerHTML = `<tr><td colspan="7">${emptyMsg}</td></tr>`;
@@ -931,13 +1082,12 @@
       document.getElementById("dash-footer").innerHTML = `<span>Exibindo <strong>${list.length}</strong> de <strong>${activeTotal}</strong> pedidos</span><span>Clique para abrir</span>`;
     }
 
-    function togglePostArrivalStage(e, ov) {
+    async function togglePostArrivalStage(e, ov) {
       e.stopPropagation();
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
       order.postArrivalStage = order.postArrivalStage === "APLICADO_NO_CARRO" ? "NO_ESTOQUE" : "APLICADO_NO_CARRO";
-      saveOrders();
-      renderAll();
+      await persistOrder(order);
       showToast(
         order.postArrivalStage === "APLICADO_NO_CARRO"
           ? `OV ${ov} marcada como Aplicada no Carro / Entregue.`
@@ -989,6 +1139,7 @@
       }).join("");
     }
 
+    // ==================== MODAIS & AÇÕES DE PEDIDOS ====================
     function openOrderModal(ov) {
       state.modalOv = ov;
       const m = document.getElementById("modal-order-detail");
@@ -998,16 +1149,14 @@
       lucide.createIcons();
     }
 
-    function deleteCurrentOrder() {
+    async function deleteCurrentOrder() {
       const ov = state.modalOv;
       if (!ov) return;
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
       if (!confirm(`Excluir o pedido OV ${ov} (${order.customer})?`)) return;
-      state.orders = state.orders.filter(o => o.ov !== ov);
-      saveOrders();
       closeOrderModal();
-      renderAll();
+      await removeOrderFromCloud(ov);
       showToast(`Pedido OV ${ov} excluído.`, "info");
     }
 
@@ -1112,7 +1261,7 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${order.parts.map(p => {
+                  ${(order.parts || []).map(p => {
                     const est = p.fatDate ? addDaysIso(p.fatDate, 7) : p.estimatedArrivalDate;
                     const done = Boolean(p.receivedAt) || (p.receivedQuantity || 0) >= p.quantity;
                     return `
@@ -1145,51 +1294,52 @@
       `;
     }
 
-    function setOrderPostArrivalStage(ov, stage) {
+    async function setOrderPostArrivalStage(ov, stage) {
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
       order.postArrivalStage = stage;
-      saveOrders();
-      renderAll();
+      await persistOrder(order);
       showToast(stage === "APLICADO_NO_CARRO" ? "Marcado como Aplicado no Carro / Entregue." : "Marcado como No Estoque / Aguardando Oficina.", "success");
     }
 
-    function saveOrderObservation(ov) {
+    async function saveOrderObservation(ov) {
       const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
       const val = document.getElementById("order-obs-input").value.trim();
       order.observation = val;
-      if (order.parts.length > 0 && val) {
+      if (order.parts?.length > 0 && val) {
         order.parts[0].description = val;
       }
-      saveOrders();
-      renderAll();
+      await persistOrder(order);
       showToast("Observação salva.", "success");
     }
 
-    function handleAddNote(e, ov) {
+    async function handleAddNote(e, ov) {
       e.preventDefault();
       const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
       const txt = document.getElementById("note-desc").value.trim();
       if (!txt) return;
       order.observation = order.observation ? `${order.observation} • ${txt}` : txt;
-      if (order.parts.length > 0) {
+      if (order.parts?.length > 0) {
         order.parts[0].description = order.observation;
       }
-      saveOrders();
-      renderAll();
+      await persistOrder(order);
       showToast("Observação adicionada.", "success");
     }
 
-    function enableIdsForOrder(ov) {
+    async function enableIdsForOrder(ov) {
       const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
       order.parts.forEach(p => { p.origin = "IMPORTACAO"; p.unrestrictedStock = 0; });
-      saveOrders(); renderAll();
+      await persistOrder(order);
       setTimeout(() => { const el = document.getElementById("ids-ticket"); if (el) el.focus(); }, 50);
     }
 
-    function handleIdsUpdate(e, ov) {
+    async function handleIdsUpdate(e, ov) {
       e.preventDefault();
       const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
       const ticket = document.getElementById("ids-ticket").value.trim().toUpperCase();
       const openedAt = document.getElementById("ids-opened").value;
       const cajamarForecast = document.getElementById("ids-forecast").value || null;
@@ -1205,6 +1355,7 @@
           p.estimatedArrivalDate = goianiaForecast;
         }
       });
+      order.idsHistory = order.idsHistory || [];
       order.idsHistory.push({
         ticketNumber: ticket,
         openedAt,
@@ -1213,7 +1364,7 @@
         cajamarForecast,
         goianiaForecast
       });
-      saveOrders(); renderAll();
+      await persistOrder(order);
       showToast(
         goianiaForecast
           ? `IDS ${ticket} salvo • Prev. Goiânia: ${formatBrDate(goianiaForecast)} (+7d).`
@@ -1222,34 +1373,37 @@
       );
     }
 
-    function markPartBilled(ov, partId) {
+    async function markPartBilled(ov, partId) {
       const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
       const part = order.parts.find(p => p.id === partId);
       part.billed = true; part.fatDate = TODAY_ISO; part.estimatedArrivalDate = addDaysIso(TODAY_ISO, 7);
-      saveOrders(); renderAll();
+      await persistOrder(order);
       showToast(`Marcado como faturado (${formatBrDate(part.estimatedArrivalDate)}).`, "success");
     }
 
-    function markPartReceived(ov, partId) {
+    async function markPartReceived(ov, partId) {
       const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
       const part = order.parts.find(p => p.id === partId);
       part.billed = true;
       part.receivedAt = TODAY_ISO;
       part.receivedQuantity = part.quantity;
       order.postArrivalStage = order.postArrivalStage || "NO_ESTOQUE";
-      saveOrders(); renderAll();
       const afterEv = evaluateOrder(order);
+      await persistOrder(order);
       if (afterEv.isCompleted) {
         closeOrderModal();
         showToast(`OV ${ov} finalizada (No Estoque / Aguardando Oficina).`, "success");
       }
     }
 
-    function undoPartReceived(ov, partId) {
+    async function undoPartReceived(ov, partId) {
       const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
       const part = order.parts.find(p => p.id === partId);
       part.receivedAt = null; part.receivedQuantity = 0;
-      saveOrders(); renderAll();
+      await persistOrder(order);
       showToast(`Pedido reaberto.`, "info");
     }
 
@@ -1309,8 +1463,13 @@
       m.classList.remove("flex");
     }
 
-    function handleCreateOrder(e) {
+    async function handleCreateOrder(e) {
       e.preventDefault();
+      if (!currentUser) {
+        showToast("Faça login para salvar pedidos.", "error");
+        return;
+      }
+
       const ov = document.getElementById("new-ov").value.trim();
       if (state.orders.some(o => o.ov === ov)) { showToast("Esta OV já existe.", "error"); return; }
 
@@ -1340,7 +1499,7 @@
       const isImport = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT";
       const partForecast = fatDate ? addDaysIso(fatDate, 7) : null;
 
-      state.orders.unshift({
+      const newOrder = {
         ov,
         orderDate: document.getElementById("new-date").value,
         customer: document.getElementById("new-customer").value.trim().toUpperCase(),
@@ -1354,6 +1513,7 @@
         idsAlertAt: idsOpened ? addDaysIso(idsOpened, 11) : null,
         currentIdsNumber: idsNum,
         postArrivalStage: "NO_ESTOQUE",
+        createdAtTs: Date.now(),
         parts: [{
           id: "P1", partNumber: "PEDIDO", description: obs || "Pedido",
           quantity: 1, origin: isImport ? "IMPORTACAO" : "BRASIL", unrestrictedStock: isImport ? 0 : 1,
@@ -1365,17 +1525,20 @@
           deadlineAt: addDaysIso(idsOpened, 10), alertAt: addDaysIso(idsOpened, 11),
           forecastDate: null, notes: obs
         }] : []
-      });
-      saveOrders();
+      };
+
       closeNewOrderModal();
       e.target.reset();
       document.getElementById("new-date").value = TODAY_ISO;
       document.getElementById("new-ids-date").value = TODAY_ISO;
       document.getElementById("new-fat-date").value = TODAY_ISO;
       toggleNewOrderModeFields();
+
+      state.orders.unshift(newOrder);
       renderAll();
+      await persistOrder(newOrder);
       openOrderModal(ov);
-      showToast(`Pedido OV ${ov} criado.`, "success");
+      showToast(`Pedido OV ${ov} salvo no Firebase.`, "success");
     }
 
     function renderReport() {
@@ -1443,8 +1606,44 @@
         .catch(() => showToast("Erro ao gerar PNG.", "error"));
     }
 
-    // Inicializa verificando o login
-    applyAuthUI();
+    // ==================== INICIALIZAÇÃO FIREBASE ====================
+    function initApp() {
+      const loginScreen = document.getElementById("login-screen");
+      const appShell = document.getElementById("app-shell");
+
+      app = firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.firestore();
+      try {
+        analytics = firebase.analytics();
+      } catch (e) {
+        // Analytics pode não ativar em contextos locais sem suporte a cookies/measurement
+      }
+
+      auth.onAuthStateChanged(user => {
+        currentUser = user;
+        if (user) {
+          loginScreen.classList.add("hidden");
+          appShell.classList.remove("hidden");
+          state.orders = getSeedOrders();
+          renderAll();
+          startOrdersListener();
+        } else {
+          if (unsubscribeOrders) {
+            unsubscribeOrders();
+            unsubscribeOrders = null;
+          }
+          state.orders = [];
+          appShell.classList.add("hidden");
+          loginScreen.classList.remove("hidden");
+          setTimeout(() => document.getElementById("login-email")?.focus(), 50);
+        }
+        lucide.createIcons();
+      });
+    }
+
+    initApp();
   </script>
 </body>
 </html>
+```[cite: 14]
