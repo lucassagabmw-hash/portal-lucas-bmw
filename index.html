@@ -65,7 +65,6 @@
         ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(28, 105, 212, 0.6); }
 
-        /* Fundo com grade sutil corporativa (Login) */
         .bg-grid-pattern {
             background-color: #07090D;
             background-image: 
@@ -78,11 +77,10 @@
             background: linear-gradient(90deg, #0066B1 0%, #0066B1 33.33%, #1D3A70 33.33%, #1D3A70 66.66%, #E22718 66.66%, #E22718 100%);
         }
 
-        /* Aba ativa na barra superior corporativa */
         .nav-btn-active {
             color: #FFFFFF !important;
             border-bottom: 2px solid #1C69D4;
-            background: rgba(28, 105, 212, 0.08);
+            background: rgba(28, 105, 212, 0.1);
         }
         .nav-btn-inactive {
             color: #94A3B8;
@@ -90,7 +88,7 @@
         }
         .nav-btn-inactive:hover {
             color: #F8FAFC;
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(255, 255, 255, 0.04);
         }
 
         .rich-editor:empty:before {
@@ -270,8 +268,6 @@
                             <span>Continuar com Google</span>
                         </button>
 
-                        <div class="hidden"><span id="email-mode-prompt"></span></div>
-
                         <p id="auth-error-msg" class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-900/60 p-3 rounded-md"></p>
                         <p id="auth-info-msg" class="hidden text-xs text-emerald-300 bg-emerald-950/50 border border-emerald-900/60 p-3 rounded-md"></p>
                     </div>
@@ -284,11 +280,11 @@
         </div>
     </div>
 
-    <!-- Top Navigation Bar (Corporativo Desktop) -->
-    <header class="hidden md:block sticky top-0 z-30 bg-[#07090D] text-white shadow-sm">
+    <!-- Top Navigation Bar (Corporativo Desktop - Padrão BMW S-Gate / Parts Control) -->
+    <header class="hidden md:block sticky top-0 z-30 bg-[#07090D] text-white shadow-md">
         <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-            <!-- Logo -->
-            <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="setTab('all')">
+            <!-- Logo (redireciona para Anotações) -->
+            <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="setTab('notes')">
                 <div class="w-9 h-9 rounded-full bg-[#0B0F17] border border-slate-600/80 flex items-center justify-center">
                     <svg class="w-6 h-6" viewBox="0 0 48 48" fill="none">
                         <circle cx="24" cy="24" r="21" fill="#0B0F17" stroke="#CBD5E1" stroke-width="2"/>
@@ -302,28 +298,25 @@
                         <span class="font-bold text-sm tracking-tight text-white">Portal Lucas BMW</span>
                         <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Pós-Vendas</span>
                     </div>
-                    <span class="block text-[10px] text-slate-400">BMW Aftersales</span>
+                    <span class="block text-[10px] text-slate-400">Saga BMW Goiânia</span>
                 </div>
             </div>
 
-            <!-- Abas de Navegação -->
+            <!-- Abas de Navegação (Sem "Início" — Anotações primeiro) -->
             <nav class="flex items-center h-full gap-0.5">
-                <button onclick="setTab('all')" data-tab="all" class="nav-btn h-full px-3.5 text-xs font-semibold flex items-center gap-2 transition-all">
-                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Início</span>
-                </button>
-                <button onclick="setTab('parts')" data-tab="parts" class="nav-btn h-full px-3.5 text-xs font-semibold flex items-center gap-2 transition-all">
-                    <i data-lucide="wrench" class="w-3.5 h-3.5"></i><span>Peças</span>
-                </button>
-                <button onclick="setTab('notes')" data-tab="notes" class="nav-btn h-full px-3.5 text-xs font-semibold flex items-center gap-2 transition-all">
+                <button onclick="setTab('notes')" data-tab="notes" class="nav-btn h-full px-4 text-xs font-semibold flex items-center gap-2 transition-all">
                     <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i><span>Anotações</span>
                 </button>
-                <button onclick="setTab('logins')" data-tab="logins" class="nav-btn h-full px-3.5 text-xs font-semibold flex items-center gap-2 transition-all">
+                <button onclick="setTab('parts')" data-tab="parts" class="nav-btn h-full px-4 text-xs font-semibold flex items-center gap-2 transition-all">
+                    <i data-lucide="wrench" class="w-3.5 h-3.5"></i><span>Peças</span>
+                </button>
+                <button onclick="setTab('logins')" data-tab="logins" class="nav-btn h-full px-4 text-xs font-semibold flex items-center gap-2 transition-all">
                     <i data-lucide="key-round" class="w-3.5 h-3.5"></i><span>Logins</span>
                 </button>
-                <button onclick="setTab('processes')" data-tab="processes" class="nav-btn h-full px-3.5 text-xs font-semibold flex items-center gap-2 transition-all">
+                <button onclick="setTab('processes')" data-tab="processes" class="nav-btn h-full px-4 text-xs font-semibold flex items-center gap-2 transition-all">
                     <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i><span>Passo a Passo</span>
                 </button>
-                <button onclick="setTab('chat')" data-tab="chat" class="nav-btn h-full px-3.5 text-xs font-semibold flex items-center gap-2 transition-all">
+                <button onclick="setTab('chat')" data-tab="chat" class="nav-btn h-full px-4 text-xs font-semibold flex items-center gap-2 transition-all">
                     <i data-lucide="messages-square" class="w-3.5 h-3.5"></i><span>Chat</span>
                     <span id="chat-unread-badge-desktop" class="chat-unread-badge hidden">0</span>
                 </button>
@@ -338,8 +331,8 @@
                 <button onclick="toggleTheme()" title="Alternar Tema" class="p-2 rounded border border-slate-800 bg-[#0E121A] hover:bg-slate-800 text-slate-300 transition">
                     <i id="theme-icon" data-lucide="sun" class="w-3.5 h-3.5 text-[#4D92F0]"></i>
                 </button>
-                <button onclick="openModal('part')" class="px-3 py-1.5 rounded bg-[#1C69D4] hover:bg-[#0653B6] text-white text-xs font-semibold flex items-center gap-1.5 transition">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Nova Peça</span>
+                <button id="header-primary-btn" onclick="openModal('note')" class="px-3 py-1.5 rounded bg-[#1C69D4] hover:bg-[#0653B6] text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i><span id="header-primary-btn-label">Nova Nota</span>
                 </button>
                 <button onclick="signOutUser()" class="px-3 py-1.5 rounded border border-slate-800 bg-[#0E121A] hover:border-rose-500/50 hover:text-rose-400 text-slate-300 text-xs font-medium flex items-center gap-1.5 transition">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Sair</span>
@@ -379,7 +372,7 @@
     <!-- Sidebar Backdrop (Mobile) -->
     <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden md:hidden"></div>
 
-    <!-- Mobile Drawer Menu (Backup / Restaurar / Tema / Instalar) -->
+    <!-- Mobile Drawer Menu -->
     <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-64 bg-[#0D1117] border-r border-slate-800 text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full md:hidden overflow-y-auto">
         <div>
             <div class="h-1 w-full m-stripe"></div>
@@ -429,13 +422,13 @@
 
     <!-- Main Content Area -->
     <main class="flex-1 flex flex-col min-w-0 pb-20 md:pb-10">
-        <!-- Toolbar Superior: Busca + Ações Rápidas + Backup -->
+        <!-- Toolbar Superior: Busca + Favoritos + Backup -->
         <div id="top-action-bar" class="bg-white dark:bg-[#0E121A] border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3">
             <div class="max-w-7xl mx-auto flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
                 <div class="flex items-center gap-2 flex-1 max-w-xl">
                     <div class="relative flex-1">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="global-search" placeholder="Buscar peça, código, nota, login ou guia..." 
+                        <input type="text" id="global-search" placeholder="Buscar na aba atual..." 
                             class="w-full pl-9 pr-8 py-2 bg-[#F4F6F9] dark:bg-[#07090D] border border-slate-200 dark:border-slate-800 rounded-md text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1C69D4]/30 focus:border-[#1C69D4] transition">
                         <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                             <i data-lucide="x-circle" class="w-4 h-4"></i>
@@ -445,20 +438,10 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0">
-                    <button onclick="openModal('note')" class="px-2.5 py-1.5 bg-white dark:bg-[#07090D] hover:bg-slate-50 dark:hover:bg-[#161C27] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-md text-xs font-medium flex items-center gap-1 shrink-0 transition">
-                        <i data-lucide="plus" class="w-3.5 h-3.5 text-amber-500"></i><span>Nota</span>
-                    </button>
-                    <button onclick="openModal('login')" class="px-2.5 py-1.5 bg-white dark:bg-[#07090D] hover:bg-slate-50 dark:hover:bg-[#161C27] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-md text-xs font-medium flex items-center gap-1 shrink-0 transition">
-                        <i data-lucide="plus" class="w-3.5 h-3.5 text-emerald-500"></i><span>Login</span>
-                    </button>
-                    <button onclick="openModal('process')" class="px-2.5 py-1.5 bg-white dark:bg-[#07090D] hover:bg-slate-50 dark:hover:bg-[#161C27] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-md text-xs font-medium flex items-center gap-1 shrink-0 transition">
-                        <i data-lucide="plus" class="w-3.5 h-3.5 text-[#1C69D4]"></i><span>Guia</span>
-                    </button>
-                    <div class="hidden sm:block h-5 w-px bg-slate-200 dark:bg-slate-800 mx-0.5"></div>
-                    <button onclick="exportData()" title="Exportar Backup JSON" class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 bg-white dark:bg-[#07090D] hover:border-[#1C69D4] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 rounded-md text-xs font-medium shrink-0 transition">
+                    <button onclick="exportData()" title="Exportar Backup JSON" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#07090D] hover:border-[#1C69D4] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 rounded-md text-xs font-medium shrink-0 transition">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Backup</span>
                     </button>
-                    <label title="Restaurar Backup JSON" class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 bg-white dark:bg-[#07090D] hover:border-[#1C69D4] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 rounded-md text-xs font-medium shrink-0 cursor-pointer transition">
+                    <label title="Restaurar Backup JSON" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#07090D] hover:border-[#1C69D4] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 rounded-md text-xs font-medium shrink-0 cursor-pointer transition">
                         <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Restaurar</span>
                         <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
                     </label>
@@ -469,8 +452,20 @@
         <!-- Workspace Content -->
         <div id="workspace-container" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
 
-            <!-- Section: Peças & Códigos BMW (Estilo Tabela Corporativa) -->
-            <section id="section-parts" class="bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
+            <!-- Section: Anotações Técnicas (Aba Principal) -->
+            <section id="section-notes" class="bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
+                <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Anotações Técnicas</h2>
+                        <span id="notes-count-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                    </div>
+                    <button onclick="openModal('note')" class="px-3 py-1.5 rounded bg-[#1C69D4] hover:bg-[#0653B6] text-white text-xs font-semibold transition">+ Nova nota</button>
+                </div>
+                <div id="grid-notes" class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- Section: Peças & Códigos BMW -->
+            <section id="section-parts" class="hidden bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
                 <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
                         <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Peças &amp; Part Numbers</h2>
@@ -481,35 +476,32 @@
                             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                             <span>Importar Excel</span>
                         </button>
-                        <button onclick="openModal('part')" class="px-2.5 py-1 rounded bg-[#1C69D4] hover:bg-[#0653B6] text-white text-xs font-semibold transition">+ Adicionar</button>
+                        <button onclick="openModal('part')" class="px-3 py-1.5 rounded bg-[#1C69D4] hover:bg-[#0653B6] text-white text-xs font-semibold transition">+ Nova peça</button>
                     </div>
                 </div>
                 <div id="grid-parts" class="divide-y divide-slate-100 dark:divide-slate-800/80"></div>
             </section>
 
-            <!-- Section: Anotações -->
-            <section id="section-notes" class="bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
-                <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-                    <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Anotações Técnicas</h2>
-                    <button onclick="openModal('note')" class="text-xs font-semibold text-[#1C69D4] hover:underline">+ Nova nota</button>
-                </div>
-                <div id="grid-notes" class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-            </section>
-
             <!-- Section: Logins & Sistemas -->
-            <section id="section-logins" class="bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
+            <section id="section-logins" class="hidden bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
                 <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-                    <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Logins &amp; Sistemas</h2>
-                    <button onclick="openModal('login')" class="text-xs font-semibold text-[#1C69D4] hover:underline">+ Novo login</button>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Logins &amp; Sistemas</h2>
+                        <span id="logins-count-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                    </div>
+                    <button onclick="openModal('login')" class="px-3 py-1.5 rounded bg-[#1C69D4] hover:bg-[#0653B6] text-white text-xs font-semibold transition">+ Novo login</button>
                 </div>
                 <div id="grid-logins" class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </section>
 
             <!-- Section: Passo a Passo -->
-            <section id="section-processes" class="bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
+            <section id="section-processes" class="hidden bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs">
                 <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-                    <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Guias Passo a Passo</h2>
-                    <button onclick="openProcessEditor()" class="text-xs font-semibold text-[#1C69D4] hover:underline">+ Novo guia</button>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Guias Passo a Passo</h2>
+                        <span id="processes-count-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                    </div>
+                    <button onclick="openProcessEditor()" class="px-3 py-1.5 rounded bg-[#1C69D4] hover:bg-[#0653B6] text-white text-xs font-semibold transition">+ Novo guia</button>
                 </div>
                 <div id="grid-processes" class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </section>
@@ -522,7 +514,7 @@
                     <!-- Chat Header -->
                     <div class="px-3 sm:px-5 py-3 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-3 shrink-0 bg-white dark:bg-[#0E121A]">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <button type="button" onclick="setTab('all')" title="Voltar ao portal" class="p-2 -ml-1 rounded-xl text-slate-500 hover:text-[#1C69D4] hover:bg-slate-100 dark:hover:bg-[#161C27] transition shrink-0">
+                            <button type="button" onclick="setTab('notes')" title="Voltar para Anotações" class="p-2 -ml-1 rounded-xl text-slate-500 hover:text-[#1C69D4] hover:bg-slate-100 dark:hover:bg-[#161C27] transition shrink-0">
                                 <i data-lucide="arrow-left" class="w-5 h-5"></i>
                             </button>
                             <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
@@ -591,24 +583,21 @@
         </div>
     </main>
 
-    <!-- Mobile Bottom Tab Bar -->
+    <!-- Mobile Bottom Tab Bar (Sem "Início") -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#07090D] border-t border-slate-800 px-1 py-1.5 flex items-center justify-around" style="padding-bottom: max(0.35rem, env(safe-area-inset-bottom));">
-        <button onclick="setTab('all')" data-tab="all" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-semibold transition">
-            <i data-lucide="layout-grid" class="w-4 h-4 mb-0.5"></i><span>Início</span>
-        </button>
-        <button onclick="setTab('parts')" data-tab="parts" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-semibold transition">
-            <i data-lucide="wrench" class="w-4 h-4 mb-0.5"></i><span>Peças</span>
-        </button>
-        <button onclick="setTab('notes')" data-tab="notes" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-semibold transition">
+        <button onclick="setTab('notes')" data-tab="notes" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[10px] font-semibold transition">
             <i data-lucide="sticky-note" class="w-4 h-4 mb-0.5"></i><span>Notas</span>
         </button>
-        <button onclick="setTab('logins')" data-tab="logins" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-semibold transition">
+        <button onclick="setTab('parts')" data-tab="parts" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[10px] font-semibold transition">
+            <i data-lucide="wrench" class="w-4 h-4 mb-0.5"></i><span>Peças</span>
+        </button>
+        <button onclick="setTab('logins')" data-tab="logins" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[10px] font-semibold transition">
             <i data-lucide="key-round" class="w-4 h-4 mb-0.5"></i><span>Logins</span>
         </button>
-        <button onclick="setTab('processes')" data-tab="processes" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-semibold transition">
+        <button onclick="setTab('processes')" data-tab="processes" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[10px] font-semibold transition">
             <i data-lucide="book-open-check" class="w-4 h-4 mb-0.5"></i><span>Guias</span>
         </button>
-        <button onclick="setTab('chat')" data-tab="chat" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-semibold transition">
+        <button onclick="setTab('chat')" data-tab="chat" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[10px] font-semibold transition">
             <span class="relative inline-flex">
                 <i data-lucide="messages-square" class="w-4 h-4 mb-0.5"></i>
                 <span id="chat-unread-badge-mobile" class="chat-unread-badge hidden absolute -top-2 -right-3">0</span>
@@ -792,7 +781,7 @@
         </div>
     </div>
 
-    <!-- Clean Editorial Step-by-Step Viewer Modal -->
+    <!-- Step-by-Step Viewer Modal -->
     <div id="process-viewer-modal" onclick="closeProcessViewer()" class="fixed inset-0 z-50 hidden items-center justify-center p-0 sm:p-5 bg-black/75 backdrop-blur-xs">
         <div onclick="event.stopPropagation()" class="bg-white dark:bg-[#0E121A] border-0 sm:border border-slate-200 dark:border-slate-800 sm:rounded-xl w-full max-w-3xl shadow-2xl overflow-hidden flex flex-col h-full sm:h-auto sm:max-h-[92vh]">
             <div class="h-1 w-full m-stripe shrink-0"></div>
@@ -905,7 +894,7 @@
                         Cancelar
                     </button>
                     <button type="button" onclick="saveProcessFromEditor()" class="px-5 py-2 rounded-md text-xs font-semibold bg-[#1C69D4] hover:bg-[#0653B6] text-white transition">
-                        <span id="editor-save-btn-text">Salvar</span>
+                        Salvar
                     </button>
                 </div>
             </div>
@@ -956,7 +945,7 @@
     <div id="confirm-modal" onclick="closeConfirmModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
         <div onclick="event.stopPropagation()" class="bg-white dark:bg-[#0E121A] border border-slate-200 dark:border-slate-800 rounded-xl w-full max-w-sm p-6 shadow-2xl space-y-4">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">Excluir registro?</h3>
-            <p id="confirm-modal-desc" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Essa ação não pode ser desfeita.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Essa ação não pode ser desfeita.</p>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#161C27]">Cancelar</button>
                 <button id="confirm-delete-btn" class="px-4 py-2 rounded-md text-xs font-semibold bg-[#E22718] hover:bg-rose-700 text-white">Excluir</button>
@@ -1305,7 +1294,7 @@
         let chatLastReadAt = 0;
         let chatPendingAttachment = null;
 
-        let currentTab = 'all';
+        let currentTab = 'notes';
         let searchQuery = '';
         let visiblePasswords = new Set();
         let deleteTarget = null;
@@ -1315,7 +1304,6 @@
         let viewingProcessId = null;
         let sortableInstances = [];
         let loginModalCredentials = [];
-        let loginModalEditingId = null;
         let isEmailSignUpMode = false;
         let currentUser = null;
         let unsubscribeFirestore = null;
@@ -1407,6 +1395,7 @@
                     await connectUserFirestore(user.uid);
                     connectSharedProcessesFirestore();
                     connectTeamChatFirestore();
+                    setTab('notes');
                     document.getElementById('auth-screen').classList.add('hidden');
                 } else {
                     currentUser = null;
@@ -2090,6 +2079,21 @@
             lucide.createIcons();
         }
 
+        function updateHeaderPrimaryAction(tab) {
+            const btn = document.getElementById('header-primary-btn');
+            const label = document.getElementById('header-primary-btn-label');
+            if (!btn || !label) return;
+            const config = {
+                notes: { text: 'Nova Nota', action: () => openModal('note') },
+                parts: { text: 'Nova Peça', action: () => openModal('part') },
+                logins: { text: 'Novo Login', action: () => openModal('login') },
+                processes: { text: 'Novo Guia', action: () => openProcessEditor() },
+                chat: { text: 'Nova Nota', action: () => openModal('note') }
+            }[tab] || { text: 'Nova Nota', action: () => openModal('note') };
+            label.textContent = config.text;
+            btn.onclick = config.action;
+        }
+
         window.setTab = function(tab) {
             currentTab = tab;
             document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -2103,6 +2107,7 @@
                 if (btn.dataset.tab === tab) { btn.classList.add('text-[#4D92F0]'); btn.classList.remove('text-slate-400'); }
                 else { btn.classList.remove('text-[#4D92F0]'); btn.classList.add('text-slate-400'); }
             });
+            updateHeaderPrimaryAction(tab);
             const topBar = document.getElementById('top-action-bar');
             const workspace = document.getElementById('workspace-container');
             if (topBar) topBar.classList.toggle('hidden', tab === 'chat');
@@ -2138,7 +2143,7 @@
             });
             document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
             document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
-            setTab('all');
+            setTab('notes');
         }
         function closeMobileSidebar() {
             document.getElementById('sidebar').classList.add('-translate-x-full');
@@ -2220,28 +2225,26 @@
                 p.steps.some(s => (s.title && s.title.toLowerCase().includes(searchQuery)) || (s.text && stripHtmlToPlainText(s.text).toLowerCase().includes(searchQuery)) || (s.tip && s.tip.toLowerCase().includes(searchQuery)))) && (!favoriteFilter || isFavorite('processes', p.id))
             );
 
-            const showParts = (currentTab === 'all' || currentTab === 'parts') && (!searchQuery || filteredParts.length > 0);
-            const showNotes = (currentTab === 'all' || currentTab === 'notes') && (!searchQuery || filteredNotes.length > 0);
-            const showLogins = (currentTab === 'all' || currentTab === 'logins') && (!searchQuery || filteredLogins.length > 0);
-            const showProcesses = (currentTab === 'all' || currentTab === 'processes') && (!searchQuery || filteredProcesses.length > 0);
+            secNotes.classList.toggle('hidden', currentTab !== 'notes');
+            secParts.classList.toggle('hidden', currentTab !== 'parts');
+            secLogins.classList.toggle('hidden', currentTab !== 'logins');
+            secProcesses.classList.toggle('hidden', currentTab !== 'processes');
 
-            secParts.classList.toggle('hidden', !showParts);
-            secNotes.classList.toggle('hidden', !showNotes);
-            secLogins.classList.toggle('hidden', !showLogins);
-            secProcesses.classList.toggle('hidden', !showProcesses);
+            const currentCount = currentTab === 'notes' ? filteredNotes.length
+                : currentTab === 'parts' ? filteredParts.length
+                : currentTab === 'logins' ? filteredLogins.length
+                : filteredProcesses.length;
+            emptyState.classList.toggle('hidden', !(searchQuery && currentCount === 0));
 
-            const totalVisible = (showParts ? filteredParts.length : 0) + (showNotes ? filteredNotes.length : 0) + (showLogins ? filteredLogins.length : 0) + (showProcesses ? filteredProcesses.length : 0);
-            emptyState.classList.toggle('hidden', !(searchQuery && totalVisible === 0));
+            if (currentTab === 'notes') renderNotes(filteredNotes);
+            if (currentTab === 'parts') renderParts(filteredParts);
+            if (currentTab === 'logins') renderLogins(filteredLogins);
+            if (currentTab === 'processes') renderProcesses(filteredProcesses);
 
-            renderParts(filteredParts);
-            renderNotes(filteredNotes);
-            renderLogins(filteredLogins);
-            renderProcesses(filteredProcesses);
             initSortableGrids();
             lucide.createIcons();
         }
 
-        /* Peças renderizadas em Tabela Corporativa (Estilo Print BMW Parts Control) */
         function renderParts(parts) {
             const grid = document.getElementById('grid-parts');
             const pill = document.getElementById('parts-count-pill');
@@ -2454,12 +2457,14 @@
         };
 
         function getTagColorClasses(color) {
-            const map = { blue: 'text-[#1C69D4] dark:text-[#4D92F0]', amber: 'text-amber-600 dark:text-amber-400', emerald: 'text-emerald-600 dark:text-emerald-400', purple: 'text-indigo-600 dark:text-indigo-400', rose: 'text-[#E22718]' };
+            const map = { blue: 'text-[#1C69D4] dark:text-[#4D92F0]', amber: 'text-amber-600 dark:text-amber-400', emerald: 'text-emerald-600 dark:text-emerald-400', rose: 'text-[#E22718]' };
             return map[color] || map.blue;
         }
         function renderNotes(notes) {
             const grid = document.getElementById('grid-notes');
-            if (notes.length === 0) { grid.innerHTML = `<div class="col-span-full p-6 text-center text-slate-400 text-xs">Nenhuma anotação cadastrada.</div>`; return; }
+            const pill = document.getElementById('notes-count-pill');
+            if (pill) pill.textContent = String(notes.length);
+            if (notes.length === 0) { grid.innerHTML = `<div class="col-span-full p-8 text-center text-slate-400 text-xs">Nenhuma anotação cadastrada.</div>`; return; }
             grid.innerHTML = notes.map(note => `
                 <div data-id="${note.id}" class="group cursor-grab active:cursor-grabbing bg-[#F8FAFC] dark:bg-[#07090D] border border-slate-200 dark:border-slate-800 hover:border-[#1C69D4]/50 rounded-lg p-4 transition-all flex flex-col justify-between gap-2.5">
                     <div class="space-y-2">
@@ -2483,7 +2488,9 @@
 
         function renderLogins(logins) {
             const grid = document.getElementById('grid-logins');
-            if (logins.length === 0) { grid.innerHTML = `<div class="col-span-full p-6 text-center text-slate-400 text-xs">Nenhum login salvo.</div>`; return; }
+            const pill = document.getElementById('logins-count-pill');
+            if (pill) pill.textContent = String(logins.length);
+            if (logins.length === 0) { grid.innerHTML = `<div class="col-span-full p-8 text-center text-slate-400 text-xs">Nenhum login salvo.</div>`; return; }
             grid.innerHTML = logins.map(rawItem => {
                 const item = normalizeLoginObject(rawItem);
                 const creds = item.credentials;
@@ -2529,7 +2536,9 @@
         function isUserProcessOwner(proc) { return !proc.ownerUid || !currentUser || proc.ownerUid === currentUser.uid; }
         function renderProcesses(processes) {
             const grid = document.getElementById('grid-processes');
-            if (processes.length === 0) { grid.innerHTML = `<div class="col-span-full p-6 text-center text-slate-400 text-xs">Nenhum guia passo a passo criado.</div>`; return; }
+            const pill = document.getElementById('processes-count-pill');
+            if (pill) pill.textContent = String(processes.length);
+            if (processes.length === 0) { grid.innerHTML = `<div class="col-span-full p-8 text-center text-slate-400 text-xs">Nenhum guia passo a passo criado.</div>`; return; }
             grid.innerHTML = processes.map(proc => {
                 const totalSteps = proc.steps.length, doneSteps = proc.steps.filter(s => s.done).length;
                 const progress = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
@@ -2902,7 +2911,6 @@
                     ${visibilityField(item?.visibility || 'private')}${item ? favoriteEditControl('notes', item.id) : ''}`;
             } else if (type === 'login') {
                 titleEl.textContent = item ? 'Editar Login' : 'Novo Login';
-                loginModalEditingId = item ? item.id : null;
                 loginModalCredentials = item ? JSON.parse(JSON.stringify(normalizeLoginObject(item).credentials)) : [{ label: '', username: '', password: '' }];
                 fieldsEl.innerHTML = `
                     <div><label class="block text-xs font-semibold text-slate-500 mb-1">Sistema *</label><input type="text" id="f-service" required value="${item ? escapeAttr(item.service) : ''}" placeholder="Ex: AIR / S-Gate / ETK" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#07090D] border border-slate-200 dark:border-slate-800 rounded-md text-sm focus:outline-none"></div>
@@ -2918,7 +2926,7 @@
         window.closeModal = function() {
             const modal = document.getElementById('item-modal');
             modal.classList.add('hidden'); modal.classList.remove('flex');
-            loginModalCredentials = []; loginModalEditingId = null;
+            loginModalCredentials = [];
         };
         window.handleFormSubmit = function(e) {
             e.preventDefault();
